@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>粒界網のフラクタル次元と浸透</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE 研究用の比較モデル。数値の出どころが見える
+   IDEA EBSDの粒界性格マップ：六角粒の粒界網をランダム粒界とCSL粒界に塗り分け、最大クラスターを光らせる
+   PICTURE 粒界網そのもの。下に、ランダム粒界割合に対する貫通確率とフラクタル次元の2曲線
+   COLOUR 講義テンプレートの地、ランダム粒界は黒、CSL粒界は淡灰、最大クラスターは朱 #DB4628、次元の曲線は青
+   TYPE BIZ UDPGothic、数値は等幅数字
+   LAYOUT 左に操作、中央に粒界網、右にボックスカウントと三重点分布。下段全幅に比較グラフ */
+:root{color-scheme:light dark;--bg:light-dark(#F7F7F5,#15171a);--card:light-dark(#ffffff,#1f2226);--ink:light-dark(#111,#eceae6);--mute:light-dark(#5b5f66,#a3a7ad);--line:light-dark(#d9dad6,#353940);--acc:light-dark(#DB4628,#ff7a5c);--b:light-dark(#0038e0,#7d9bff);--csl:light-dark(#c9cbc6,#3d424a);--soft:light-dark(#e8e9e5,#2b2f35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "BIZ UDPGothic","Yu Gothic","游ゴシック",YuGothic,"Hiragino Sans",sans-serif;overflow-x:clip}
+header{padding:18px max(3vw,16px) 10px;border-bottom:2px solid var(--acc);display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.1;margin:0;letter-spacing:-.01em}
+header p{margin:0;color:var(--mute);font-size:14px}
+main{display:grid;grid-template-columns:290px minmax(0,1fr) 320px;gap:16px;padding:16px max(3vw,16px)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+h2{font-size:16px;margin:12px 0 6px}h2:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button,select{font:inherit;font-size:15px;min-height:40px;padding:6px 11px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.pv{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.fig{position:relative;min-height:460px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.status{position:absolute;left:12px;top:10px;font-size:15px;font-weight:700;background:color-mix(in srgb,var(--card) 88%,transparent);padding:3px 8px;border-radius:6px}
+.legend{position:absolute;right:12px;bottom:8px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--card) 88%,transparent);padding:3px 8px;border-radius:6px}
+.legend i{display:inline-block;width:16px;height:3px;margin-right:4px;vertical-align:3px}
+.side{display:grid;gap:16px;align-content:start}
+.chart{position:relative;height:220px}.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.wide .chart{height:320px}
+svg text{font:13px "BIZ UDPGothic",sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.big{font-size:34px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.jr{display:grid;grid-template-columns:2.4em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums;margin:5px 0}
+.jr .tk{position:relative;height:14px;background:var(--soft);border-radius:2px}
+.jr .tk i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:2px}
+.jr .tk b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--acc)}
+.jr span:last-child{text-align:right}
+.wide{padding:0 max(3vw,16px) 16px}
+.caveat{margin:10px 0 0;padding:10px 12px;border-left:3px solid var(--acc);background:color-mix(in srgb,var(--acc) 7%,transparent);font-size:15px;max-width:70em}
+.prog{height:6px;background:var(--soft);border-radius:3px;margin-top:8px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--acc)}
+details{padding:0 max(3vw,16px) 24px}summary{cursor:pointer;font-weight:700}
+details p{max-width:70em;margin:6px 0}
+@media(max-width:1150px){main{grid-template-columns:270px minmax(0,1fr)}.side{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}.fig{order:-1;min-height:360px}}
+</style>
+</head>
+<body>
+<header><h1>粒界網のフラクタル次元と浸透確率</h1><p>六角粒の2次元モデル。各粒界を確率 p でランダム粒界、1−p でCSL粒界とする（無相関）</p></header>
+<main>
+ <section class="panel" aria-label="操作">
+  <h2>ランダム粒界の割合 p</h2>
+  <div class="pv" id="pv"></div><p class="note" id="cslv" style="margin-top:0"></p>
+  <input type="range" id="p" min="0" max="1" step="0.01" value="0.62">
+  <div class="chips"><button id="seed">別の試料を作る</button><button id="pc">閾値 p<sub>c</sub> にする</button></div>
+  <h2>フラクタル次元を測る対象</h2>
+  <div class="chips" id="tgt"><button data-t="all">全ランダム粒界</button><button data-t="big">最大クラスター</button></div>
+  <h2>回帰に使う箱の大きさ</h2>
+  <div class="chips"><select id="smin" aria-label="最小"></select><span style="align-self:center">〜</span><select id="smax" aria-label="最大"></select></div>
+  <p class="note">単位は画素。粒径はおよそ 10 画素。範囲によって次元の値が変わる。</p>
+  <h2>p を変えて比較（下のグラフ）</h2>
+  <div class="chips"><select id="trials" aria-label="試行回数"><option value="20">各 p で 20 試料</option><option value="60">各 p で 60 試料</option></select><button id="sweep">計算する</button></div>
+  <div class="prog"><i id="bar"></i></div>
+ </section>
+ <section class="fig" id="box" aria-label="粒界網"><canvas id="cv"></canvas><div class="status" id="st"></div>
+  <div class="legend"><span><i style="background:var(--ink)"></i>ランダム粒界</span><span><i style="background:var(--csl)"></i>CSL粒界</span><span><i style="background:var(--acc);height:4px"></i>最大クラスター</span></div></section>
+ <div class="side">
+  <section class="panel"><h2>ボックスカウント</h2><div class="big" id="D"></div><div class="chart" id="llBox"><svg id="ll"></svg></div></section>
+  <section class="panel"><h2>三重点分布（J<sub>k</sub>：CSL粒界が k 本）</h2><div id="J"></div><p class="note">黒棒＝この試料、朱線＝無相関モデルの理論値（二項分布）。</p></section>
+ </div>
+</main>
+<section class="wide"><div class="panel"><h2 id="swT">貫通確率とフラクタル次元の比較</h2><div class="chart" id="swBox"><svg id="sw"></svg></div>
+ <p class="note" id="swN"></p>
+ <p class="caveat"><b>注</b>　実際の粒界は、双晶が粒内に直線的に分布するなどの特徴からランダムな配置にはならないため、粒界性格の長さ比に対してランダム粒界の連続性が高くなる傾向がある。このモデルは粒界性格を独立に割り当てており、粒界の長さもすべて等しい（本数比＝長さ比）。</p></div></section>
+<details><summary>モデルの前提と読み方</summary>
+ <p>粒界網は辺の長さが等しい六角粒（三重点はすべて3本の粒界が会う）とし、各粒界の性格を独立に決める。上端から下端までランダム粒界だけでつながる経路があるとき「貫通」とし、粒界腐食やき裂がランダム粒界に沿って試料を横断できる状態に対応させる。</p>
+ <p>無限に大きい六角格子のボンドパーコレーションの閾値は p<sub>c</sub> ＝ 1 − 2 sin(π/18) ≈ 0.653（CSL粒界の割合で約35%）。有限の試料では閾値付近の立ち上がりがなだらかになる。</p>
+ <p>フラクタル次元は、ランダム粒界を描いた画像を一辺 s の箱で覆い、粒界を含む箱の数 N(s) と 1/s の両対数の傾きとして求める。閾値での無限クラスターの理論値は 91/48 ≈ 1.90 だが、試料の大きさと回帰の範囲が限られるため、ここでの値はそれより小さく出る。</p>
+ <p>実際の粒界は、双晶が粒内に直線的に分布するなどの特徴からランダムな配置にはならないため、粒界性格の長さ比に対してランダム粒界の連続性が高くなる傾向がある。</p>
+ <p>実材料は3次元で、粒界性格は三重点で結晶学的に相関する（Σ3 と Σ3 が会えば残りは Σ1 か Σ9 になる、など）。このため閾値やフラクタル次元の値は、この2次元・無相関モデルの値と一致しない。モデルの値は比較の基準として使う。</p>
+</details>
+<script>
+{
+// ===== 六角粒（ハニカム）粒界ネットワークのボンドパーコレーション =====
+// 頂点＝三重点、辺＝粒界。煉瓦壁表現：横の辺はすべて、縦の辺は (i+j) が奇数のときだけ
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+function buildGraph(nx,ny){const V=[],E=[];const id=(i,j)=>j*nx+i;
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)V.push({x:i*Math.sqrt(3)/2,y:1.5*j+(((i+j)&1)?0.5:0),i,j});
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){if(i+1<nx)E.push([id(i,j),id(i+1,j)]);if(j+1<ny&&((i+j)&1))E.push([id(i,j),id(i,j+1)]);}
+ const deg=new Uint8Array(V.length);for(const [a,b] of E){deg[a]++;deg[b]++;}
+ return {nx,ny,V,E,deg};}
+function realize(G,p,rng){const r=new Uint8Array(G.E.length);for(let k=0;k<r.length;k++)r[k]=rng()<p?1:0;return r;}
+function analyze(G,rand){const n=G.V.length,par=new Int32Array(n);for(let i=0;i<n;i++)par[i]=i;
+ const f=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x];}return x;};
+ G.E.forEach((e,k)=>{if(rand[k]){const a=f(e[0]),b=f(e[1]);if(a!==b)par[a]=b;}});
+ // 各クラスターの辺数と、上端・下端・左端・右端への到達
+ const size=new Map(),top=new Set(),bot=new Set();
+ G.E.forEach((e,k)=>{if(rand[k]){const r=f(e[0]);size.set(r,(size.get(r)||0)+1);}});
+ for(let v=0;v<n;v++){const r=f(v);if(!size.has(r))continue;if(G.V[v].j===0)top.add(r);if(G.V[v].j===G.ny-1)bot.add(r);}
+ let big=-1,bs=0;for(const [r,s] of size)if(s>bs){bs=s;big=r;}
+ const span=[...top].some(r=>bot.has(r));const spanRoots=new Set([...top].filter(r=>bot.has(r)));
+ // 三重点分布（内部の次数3の頂点のみ）：Jk＝特殊粒界（非ランダム）k本
+ const sp=new Uint8Array(n),cnt=new Uint8Array(n);G.E.forEach((e,k)=>{for(const v of e){cnt[v]++;if(!rand[k])sp[v]++;}});
+ const J=[0,0,0,0];let nj=0;for(let v=0;v<n;v++)if(cnt[v]===3){J[sp[v]]++;nj++;}
+ const inBig=G.E.map((e,k)=>rand[k]&&f(e[0])===big?1:0);
+ const inSpan=G.E.map((e,k)=>rand[k]&&spanRoots.has(f(e[0]))?1:0);
+ return {span,big,bigEdges:bs,inBig,inSpan,J:J.map(x=>x/(nj||1)),nRand:rand.reduce((s,x)=>s+x,0)};}
+// 辺をラスタ化し、ボックスカウント（2×2 の OR 縮約を繰り返す）
+function boxCount(G,mask,ppu){let mx=0,my=0;for(const v of G.V){mx=Math.max(mx,v.x);my=Math.max(my,v.y);}
+ let L=1;while(L<Math.max(mx,my)*ppu+2)L*=2;const g=new Uint8Array(L*L);
+ G.E.forEach((e,k)=>{if(!mask[k])return;const a=G.V[e[0]],b=G.V[e[1]];const n=Math.ceil(ppu*1.5)+1;
+  for(let t=0;t<=n;t++){const x=Math.round((a.x+(b.x-a.x)*t/n)*ppu),y=Math.round((a.y+(b.y-a.y)*t/n)*ppu);g[y*L+x]=1;}});
+ const out=[];let cur=g,size=L,s=1;
+ while(size>=1){let c=0;for(let i=0;i<cur.length;i++)c+=cur[i];out.push({s,N:c});if(size===1)break;
+  const h=size/2,nx=new Uint8Array(h*h);for(let y=0;y<h;y++)for(let x=0;x<h;x++){const i=2*y*size+2*x;nx[y*h+x]=cur[i]|cur[i+1]|cur[i+size]|cur[i+size+1];}
+  cur=nx;size=h;s*=2;}
+ return {L,pts:out};}
+function fitD(pts,smin,smax){const q=pts.filter(p=>p.s>=smin&&p.s<=smax&&p.N>0);if(q.length<2)return NaN;
+ const X=q.map(p=>Math.log(1/p.s)),Y=q.map(p=>Math.log(p.N));const n=X.length,mx=X.reduce((a,b)=>a+b)/n,my=Y.reduce((a,b)=>a+b)/n;
+ let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(X[i]-mx)*(Y[i]-my);sxx+=(X[i]-mx)**2;}return sxy/sxx;}
+const PC=1-2*Math.sin(Math.PI/18);
+
+const $=id=>document.getElementById(id);
+const col=n=>{const p=document.createElement('span');p.style.color=`var(${n})`;document.body.appendChild(p);const c=getComputedStyle(p).color;p.remove();return c;};
+const G=buildGraph(81,47),PPU=6;
+let p=0.62,seed=11,tgt='big',smin=4,smax=64,cur=null,sweep=null,sid=0;
+const SZ=[2,4,8,16,32,64,128];
+$('smin').innerHTML=SZ.slice(0,-2).map(s=>`<option ${s===smin?'selected':''}>${s}</option>`).join('');
+$('smax').innerHTML=SZ.slice(2).map(s=>`<option ${s===smax?'selected':''}>${s}</option>`).join('');
+function compute(){const rng=mulberry(seed);const r=realize(G,p,rng),a=analyze(G,r);
+ const mask=tgt==='big'?a.inBig:r;const bc=boxCount(G,mask,PPU);cur={r,a,bc,D:fitD(bc.pts,smin,smax)};}
+function fit(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return [c,r.width,r.height];}
+function drawNet(){const [c,W,H]=fit($('cv'));c.clearRect(0,0,W,H);
+ let mx=0,my=0;for(const v of G.V){mx=Math.max(mx,v.x);my=Math.max(my,v.y);}
+ const pad=16,S=Math.min((W-2*pad)/mx,(H-48-60)/my),ox=(W-mx*S)/2,oy=48+((H-48-60)-my*S)/2;
+ const X=v=>ox+v.x*S,Y=v=>oy+v.y*S;const {r,a}=cur;
+ const draw=(sel,color,w)=>{c.strokeStyle=color;c.lineWidth=w;c.beginPath();G.E.forEach((e,k)=>{if(!sel(k))return;const A=G.V[e[0]],B=G.V[e[1]];c.moveTo(X(A),Y(A));c.lineTo(X(B),Y(B));});c.stroke();};
+ c.lineCap='round';draw(k=>!r[k],col('--csl'),Math.max(1,S*.12));draw(k=>r[k]&&!a.inBig[k],col('--ink'),Math.max(1.2,S*.2));draw(k=>a.inBig[k],col('--acc'),Math.max(1.8,S*.3));
+ c.fillStyle=col('--mute');c.font='13px "BIZ UDPGothic",sans-serif';c.textAlign='center';c.fillText('上端',W/2,oy-6);c.fillText('下端',W/2,oy+my*S+16);
+ $('st').textContent=a.span?'貫通している（ランダム粒界が上端から下端までつながる）':'貫通していない';$('st').style.color=a.span?col('--acc'):col('--ink');}
+function svgEl(id){const s=$(id);return [s,s.clientWidth,s.clientHeight];}
+function drawLL(){const [s,W,H]=svgEl('ll');const m={l:44,r:12,t:10,b:34};const pts=cur.bc.pts.filter(q=>q.N>0&&q.s<=256);
+ const xs=pts.map(q=>Math.log10(q.s)),ys=pts.map(q=>Math.log10(q.N));const x0=Math.min(...xs),x1=Math.max(...xs),y0=0,y1=Math.ceil(Math.max(...ys));
+ const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);let h='';
+ for(let k=y0;k<=y1;k++)h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(k)}" y2="${Y(k)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(k)+4}" text-anchor="end">10${k?`<tspan dy="-6" font-size="10">${k}</tspan>`:'⁰'}</text>`;
+ pts.forEach(q=>{h+=`<text x="${X(Math.log10(q.s))}" y="${H-m.b+18}" text-anchor="middle">${q.s}</text>`;});
+ h+=`<rect x="${X(Math.log10(smin))}" y="${m.t}" width="${X(Math.log10(smax))-X(Math.log10(smin))}" height="${H-m.t-m.b}" fill="var(--soft)" opacity=".7"/>`;
+ const inR=pts.filter(q=>q.s>=smin&&q.s<=smax);if(inR.length>=2&&isFinite(cur.D)){const a=inR[0],b=inR[inR.length-1];const ya=Math.log10(a.N),yb=ya-cur.D*(Math.log10(b.s)-Math.log10(a.s));
+  const mxv=inR.reduce((s,q)=>s+Math.log10(q.s),0)/inR.length,myv=inR.reduce((s,q)=>s+Math.log10(q.N),0)/inR.length;const f=v=>myv-cur.D*(v-mxv);
+  h+=`<line x1="${X(Math.log10(a.s))}" y1="${Y(f(Math.log10(a.s)))}" x2="${X(Math.log10(b.s))}" y2="${Y(f(Math.log10(b.s)))}" stroke="var(--b)" stroke-width="2"/>`;}
+ pts.forEach(q=>{const inn=q.s>=smin&&q.s<=smax;h+=`<circle cx="${X(Math.log10(q.s))}" cy="${Y(Math.log10(q.N))}" r="4.5" fill="${inn?'var(--b)':'var(--card)'}" stroke="var(--b)" stroke-width="1.5"/>`;});
+ h+=`<text x="${(m.l+W-m.r)/2}" y="${H-2}" text-anchor="middle">箱の一辺 s（画素）</text>`;s.innerHTML=h;
+ $('D').innerHTML=`D ＝ ${isFinite(cur.D)?cur.D.toFixed(3):'—'}<span class="note" style="font-size:14px;font-weight:400;margin-left:8px">${tgt==='big'?'最大クラスター':'全ランダム粒界'}</span>`;}
+function drawJ(){const q=1-p,th=[0,1,2,3].map(k=>[1,3,3,1][k]*q**k*(1-q)**(3-k));
+ $('J').innerHTML=cur.a.J.map((x,k)=>`<div class="jr"><span>J${k}</span><span class="tk"><i style="width:${(x*100).toFixed(1)}%"></i><b style="left:${(th[k]*100).toFixed(1)}%"></b></span><span>${(x*100).toFixed(1)}%</span></div>`).join('');}
+function drawSweep(){const [s,W,H]=svgEl('sw');const m={l:52,r:56,t:16,b:40};const x0=0.3,x1=1;
+ const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),YP=v=>H-m.b-v*(H-m.t-m.b);const d0=1,d1=2,YD=v=>H-m.b-(v-d0)/(d1-d0)*(H-m.t-m.b);let h='';
+ const narrow=W<520;
+ for(let v=0;v<=1.0001;v+=0.25)h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${YP(v)}" y2="${YP(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${YP(v)+4}" text-anchor="end" style="fill:var(--acc)">${v.toFixed(2)}</text><text x="${W-m.r+8}" y="${YD(1+v)+4}" style="fill:var(--b)">${(1+v).toFixed(2)}</text>`;
+ for(let v=0.3;v<=1.0001;v+=narrow?0.2:0.1)h+=`<text x="${X(v)}" y="${H-m.b+18}" text-anchor="middle">${v.toFixed(1)}</text>`;
+ h+=`<text x="${(m.l+W-m.r)/2}" y="${H-4}" text-anchor="middle">ランダム粒界の割合 p（CSL粒界の割合は 1−p）</text>`;
+ h+=`<line x1="${X(PC)}" x2="${X(PC)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--mute)" stroke-dasharray="5 5"/><text x="${X(PC)+6}" y="${m.t+12}">p<tspan dy="4" font-size="10">c</tspan><tspan dy="-4"> ≈ 0.653</tspan></text>`;
+ h+=`<line x1="${X(p)}" x2="${X(p)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ if(sweep&&sweep.length){const done=sweep.filter(q=>q.n>0);
+  const path=(f,Yf)=>done.map((q,i)=>`${i?'L':'M'}${X(q.p).toFixed(1)},${Yf(f(q)).toFixed(1)}`).join('');
+  h+=`<path d="${path(q=>q.span/q.n,YP)}" fill="none" stroke="var(--acc)" stroke-width="2.5"/><path d="${path(q=>q.D/q.n,YD)}" fill="none" stroke="var(--b)" stroke-width="2.5"/>`;
+  done.forEach(q=>{h+=`<circle cx="${X(q.p)}" cy="${YP(q.span/q.n)}" r="3.5" fill="var(--acc)"/><circle cx="${X(q.p)}" cy="${YD(q.D/q.n)}" r="3.5" fill="var(--b)"/>`;});
+  const l=done[done.length-1];if(l){h+=`<text x="${X(l.p)-6}" y="${YP(l.span/l.n)-10}" text-anchor="end" style="fill:var(--acc);font-weight:700">貫通確率</text><text x="${X(l.p)-6}" y="${YD(l.D/l.n)+20}" text-anchor="end" style="fill:var(--b);font-weight:700">フラクタル次元 D</text>`;}}
+ s.innerHTML=h;}
+function all(){compute();$('pv').textContent=p.toFixed(2);$('cslv').textContent=`CSL粒界の割合 ${((1-p)*100).toFixed(0)}%　ランダム粒界 ${cur.a.nRand} 本／全 ${G.E.length} 本`;
+ document.querySelectorAll('#tgt button').forEach(b=>b.classList.toggle('on',b.dataset.t===tgt));drawNet();drawLL();drawJ();drawSweep();}
+function runSweep(){const my=++sid;const T=+$('trials').value,ps=[];for(let v=0.3;v<=1.0001;v+=0.025)ps.push(+v.toFixed(3));
+ sweep=ps.map(v=>({p:v,span:0,D:0,n:0}));let i=0,t=0;const rng=mulberry(1000+seed);const total=ps.length*T;let k=0;
+ $('swT').textContent=`貫通確率とフラクタル次元の比較（${tgt==='big'?'最大クラスター':'全ランダム粒界'}、箱 ${smin}〜${smax} 画素）`;
+ $('swN').textContent=`各 p で ${T} 試料を平均。81×47 頂点（粒界 ${G.E.length} 本）。`;
+ const step=()=>{if(my!==sid)return;const t0=performance.now();while(performance.now()-t0<30&&i<ps.length){const r=realize(G,ps[i],rng),a=analyze(G,r);const bc=boxCount(G,tgt==='big'?a.inBig:r,PPU);
+   const q=sweep[i];q.span+=a.span?1:0;q.D+=fitD(bc.pts,smin,smax);q.n++;k++;if(++t>=T){t=0;i++;}}
+  $('bar').style.width=(k/total*100).toFixed(1)+'%';drawSweep();if(i<ps.length)setTimeout(step,0);};step();}
+$('p').addEventListener('input',e=>{p=+e.target.value;all();});
+$('seed').addEventListener('click',()=>{seed=(seed*48271)%2147483647;all();});
+$('pc').addEventListener('click',()=>{p=Math.round(PC*100)/100;$('p').value=p;all();});
+$('tgt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tgt=b.dataset.t;all();runSweep();}});
+$('smin').addEventListener('change',e=>{smin=+e.target.value;if(smin>=smax){smax=smin*4;$('smax').value=smax;}all();runSweep();});
+$('smax').addEventListener('change',e=>{smax=+e.target.value;if(smax<=smin){smin=smax/4;$('smin').value=smin;}all();runSweep();});
+$('sweep').addEventListener('click',runSweep);
+const ro=new ResizeObserver(()=>{if(cur){drawNet();drawLL();drawSweep();}});ro.observe($('box'));ro.observe($('llBox'));ro.observe($('swBox'));
+new MutationObserver(()=>all()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',all);
+all();runSweep();
+}
+</script>
+</body>
+</html>

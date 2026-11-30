@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSLモデルの可視化</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE 講義用の実験台。回すと一致点が浮かび上がる
+   IDEA 2枚の透明な格子シートを重ねて回す古典的な演示（モアレ）を、fcc の3次元格子で行う
+   PICTURE 回転軸方向から見た2つの fcc 格子。一致点を朱の輪で示し、双結晶表示では粒界面を引く
+   COLOUR 講義テンプレートの地、結晶Aは青、結晶Bは赤、一致点は朱 #DB4628
+   TYPE BIZ UDPGothic、数値は等幅数字
+   LAYOUT 左に操作、右に大きな格子図。下にΣと粒界面の読み取り。狭い画面では図を先頭に */
+:root{color-scheme:light dark;--bg:light-dark(#F7F7F5,#15171a);--card:light-dark(#ffffff,#1f2226);--ink:light-dark(#111,#eceae6);--mute:light-dark(#5b5f66,#a3a7ad);--line:light-dark(#d9dad6,#353940);--acc:light-dark(#DB4628,#ff7a5c);--A:light-dark(#0038e0,#7d9bff);--B:light-dark(#d81b1b,#ff6b6b);--soft:light-dark(#e8e9e5,#2b2f35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "BIZ UDPGothic","Yu Gothic","游ゴシック",YuGothic,"Hiragino Sans",sans-serif;overflow-x:clip}
+header{padding:18px max(3vw,16px) 10px;border-bottom:2px solid var(--acc);display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+h1{font-size:clamp(26px,3vw,36px);line-height:1.1;margin:0;letter-spacing:-.01em}
+header p{margin:0;color:var(--mute);font-size:14px}
+main{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;padding:16px max(3vw,16px)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+h2{font-size:16px;margin:12px 0 6px}h2:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:15px;min-height:40px;padding:6px 11px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 6.2em;gap:8px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+input[type=number]{font:inherit;font-size:16px;width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.fig{position:relative;min-height:560px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{position:absolute;left:12px;top:10px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;background:color-mix(in srgb,var(--card) 85%,transparent);padding:4px 8px;border-radius:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;padding:0 max(3vw,16px) 24px}
+.big{font-size:clamp(32px,4vw,46px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.bar{text-decoration:overline}
+.planes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.planes button{font-size:14px;min-height:36px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.fig{order:-1;min-height:420px}}
+</style>
+</head>
+<body>
+<header><h1>CSLモデルの可視化</h1><p>fcc 結晶Bを結晶Aに対して回転軸まわりに回し、両方の格子点が重なる位置（一致点）を調べる</p></header>
+<main>
+ <section class="panel" aria-label="操作">
+  <h2>回転軸（紙面に垂直）</h2><div class="chips" id="axSel"></div>
+  <h2>回転角 θ</h2>
+  <div class="row"><input type="range" id="ang" min="0" max="180" step="0.01"><input type="number" id="angN" min="0" max="180" step="0.01"></div>
+  <div class="chips" id="snap" style="margin-top:8px"></div>
+  <h2>表示</h2><div class="chips" id="modeSel"><button data-m="0">重ね合わせ</button><button data-m="1">双結晶</button></div>
+  <h2>表示する原子層の数</h2><div class="chips" id="laySel"></div>
+  <h2>一致とみなす距離 <span id="tolV"></span></h2>
+  <input type="range" id="tol" min="0" max="0.15" step="0.005" value="0.005">
+  <p class="note">0 に近いほど厳密な一致。少し広げると、理想角から外れても回転軸の近くだけで一致が残ることが分かる。</p>
+  <div id="bxCtl"><h2>粒界面（回転軸を含む面）</h2>
+   <div class="row"><input type="range" id="psi" min="0" max="180" step="0.1"><input type="number" id="psiN" min="0" max="180" step="0.1"></div>
+   <div class="planes" id="planes"></div></div>
+ </section>
+ <section class="fig" id="box" aria-label="格子の投影図"><canvas id="cv"></canvas>
+  <div class="legend"><span><i style="background:var(--A)"></i>結晶A</span><span><i style="background:var(--B)"></i>結晶B</span><span><i style="border:2.5px solid var(--acc)"></i>一致点</span><span id="layHint"></span></div></section>
+</main>
+<section class="read">
+ <div class="panel"><h2>Σ値（一致点の密度の逆数）</h2><div class="big" id="sig"></div><p class="note" id="sigNote"></p></div>
+ <div class="panel"><h2>数えた一致点の割合</h2><div class="big" id="frac"></div><p class="note" id="fracNote"></p></div>
+ <div class="panel"><h2>粒界面の指数</h2><div class="big" style="font-size:28px" id="plane"></div><p class="note" id="planeNote"></p></div>
+</section>
+<script>
+{
+// ===== 共通計算（立方晶の結晶方位） =====
+const D2R=Math.PI/180,R2D=180/Math.PI;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const mul=(A,B)=>A.map((r,i)=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+const tr=A=>[[A[0][0],A[1][0],A[2][0]],[A[0][1],A[1][1],A[2][1]],[A[0][2],A[1][2],A[2][2]]];
+const mv=(A,v)=>A.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=v=>{const l=Math.hypot(...v);return l?v.map(x=>x/l):v};
+// Bunge (ZXZ) 受動回転：試料座標 → 結晶座標
+function eulerToG(p1,P,p2){p1*=D2R;P*=D2R;p2*=D2R;
+ const c1=Math.cos(p1),s1=Math.sin(p1),c=Math.cos(P),s=Math.sin(P),c2=Math.cos(p2),s2=Math.sin(p2);
+ return [[c1*c2-s1*s2*c, s1*c2+c1*s2*c, s2*s],
+         [-c1*s2-s1*c2*c,-s1*s2+c1*c2*c, c2*s],
+         [s1*s, -c1*s, c]];}
+function gToEuler(g){const P=Math.acos(clamp(g[2][2],-1,1));let p1,p2;
+ if(Math.abs(Math.sin(P))<1e-8){p1=Math.atan2(g[0][1],g[0][0]);p2=0;}
+ else{p1=Math.atan2(g[2][0],-g[2][1]);p2=Math.atan2(g[0][2],g[1][2]);}
+ const w=x=>((x*R2D)%360+360)%360;return [w(p1),P*R2D,w(p2)];}
+const angleOf=R=>Math.acos(clamp((R[0][0]+R[1][1]+R[2][2]-1)/2,-1,1))*R2D;
+function axisOf(R){const t=angleOf(R)*D2R;
+ if(t<1e-9)return [0,0,1];
+ if(Math.PI-t>1e-4){return norm([R[2][1]-R[1][2],R[0][2]-R[2][0],R[1][0]-R[0][1]]);}
+ const v=[0,1,2].map(i=>Math.sqrt(Math.max(0,(R[i][i]+1)/2)));
+ const k=v.indexOf(Math.max(...v));
+ for(let i=0;i<3;i++)if(i!==k)v[i]=Math.sign(R[k][i]+R[i][k]||1)*v[i];
+ return norm(v);}
+// 能動回転（Rodrigues）
+function axisAngleToR(n,deg){n=norm(n);const t=deg*D2R,c=Math.cos(t),s=Math.sin(t),C=1-c,[x,y,z]=n;
+ return [[c+x*x*C, x*y*C-z*s, x*z*C+y*s],[y*x*C+z*s, c+y*y*C, y*z*C-x*s],[z*x*C-y*s, z*y*C+x*s, c+z*z*C]];}
+// 立方晶の24個の回転対称操作
+const SYM=(()=>{const P=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]],out=[];
+ for(const p of P)for(let sg=0;sg<8;sg++){const S=[[0,0,0],[0,0,0],[0,0,0]];
+  for(let i=0;i<3;i++)S[i][p[i]]=(sg>>i&1)?-1:1;
+  const det=S[0][0]*(S[1][1]*S[2][2]-S[1][2]*S[2][1])-S[0][1]*(S[1][0]*S[2][2]-S[1][2]*S[2][0])+S[0][2]*(S[1][0]*S[2][1]-S[1][1]*S[2][0]);
+  if(det===1)out.push(S);}
+ out.sort((a,b)=>angleOf(a)-angleOf(b));return out;})();
+// 軸を基本三角形 h≥k≥l≥0 に並べ替え
+const canonAxis=v=>v.map(Math.abs).sort((a,b)=>b-a);
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a;}
+// 実数ベクトルを小さな整数の指数で近似
+function toIndices(v,maxN=12,tol=0.6){const m=Math.max(...v.map(Math.abs));if(!m)return {idx:[0,0,0],err:0};
+ let best=null;for(let s=1;s<=maxN;s++){const c=v.map(x=>Math.round(x/m*s));if(!c.some(x=>x))continue;
+  const err=Math.acos(clamp(dot(norm(c),norm(v)),-1,1))*R2D;
+  if(!best||err<best.err-1e-9)best={c,err};if(err<tol)break;}
+ const g=best.c.reduce((a,b)=>gcd(a,b));return {idx:best.c.map(x=>(x/(g||1))+0),err:best.err};}
+const fmtIdx=(a)=>a.map(x=>x<0?'<span class="bar">'+(-x)+'</span>':String(x)).join('');
+const fmtIdxPlain=(a)=>a.map(x=>x<0?'-'+(-x):String(x)).join(' ');
+// 方位差：Δg = gB·gA^T。24通りの S·Δg を返す
+function misorientations(gA,gB){const dg=mul(gB,tr(gA));
+ return SYM.map((S,i)=>{const M=mul(S,dg);return {i,M,angle:angleOf(M),axis:axisOf(M)};});}
+function disorientation(gA,gB){const L=misorientations(gA,gB);let b=L[0];for(const e of L)if(e.angle<b.angle-1e-9)b=e;
+ return {...b,canon:canonAxis(b.axis),dg:mul(gB,tr(gA)),list:L};}
+// CSL表（立方晶、Σ≤29）。角度は最小方位差、軸は基本三角形内
+const CSL=[[3,60.00,[1,1,1]],[5,36.87,[1,0,0]],[7,38.21,[1,1,1]],[9,38.94,[1,1,0]],[11,50.48,[1,1,0]],
+ [13,22.62,[1,0,0],'a'],[13,27.80,[1,1,1],'b'],[15,48.19,[2,1,0]],[17,28.07,[1,0,0],'a'],[17,61.93,[2,2,1],'b'],
+ [19,26.53,[1,1,0],'a'],[19,46.83,[1,1,1],'b'],[21,21.79,[1,1,1],'a'],[21,44.42,[2,1,1],'b'],[23,40.46,[3,1,1]],
+ [25,16.26,[1,0,0],'a'],[25,51.68,[3,3,1],'b'],[27,31.59,[1,1,0],'a'],[27,35.43,[2,1,0],'b'],[29,43.60,[1,0,0],'a'],[29,46.40,[2,2,1],'b']]
+ .map(([s,a,ax,t])=>({sigma:s,tag:t||'',angle:a,axis:ax,R:axisAngleToR(ax,a)}));
+// Δgと等価な全行列（両側の対称操作と入れ替え）
+function equivalents(dg){const out=[];for(const Si of SYM){const A=mul(Si,dg);for(const Sj of SYM){const E=mul(A,Sj);out.push(E,tr(E));}}return out;}
+function cslDeviations(dg){const E=equivalents(dg);
+ return CSL.map(c=>{const RT=tr(c.R);let m=180;for(const e of E){const a=angleOf(mul(e,RT));if(a<m)m=a;}
+  return {...c,dev:m,brandon:15/Math.sqrt(c.sigma),palumbo:15*Math.pow(c.sigma,-5/6)};});}
+// 回転行列の有理数性からΣを求める
+function sigmaOfR(R,maxM=400,tol=2e-4){for(let m=1;m<=maxM;m++){let ok=true;
+  for(const r of R)for(const x of r){if(Math.abs(m*x-Math.round(m*x))>tol*m){ok=false;break;}}
+  if(ok){let s=m;while(s%2===0)s/=2;return s;}}return null;}
+// 立体投影（北半球）。z<0は反転
+function stereo(v){let [x,y,z]=norm(v);if(z<-1e-9){x=-x;y=-y;z=-z;}return [x/(1+z),y/(1+z)];}
+// IPF：結晶方向を [001]-[101]-[111] 三角形へ
+function ipfReduce(v){const a=v.map(Math.abs).sort((p,q)=>q-p);return [a[1],a[2],a[0]];} // x≥y≥0, z最大
+function ipfColor(v){const [x,y,z]=norm(ipfReduce(v));
+ // 三角形の頂点 001(赤), 101(緑), 111(青) の重心座標
+ const r=z-x,g=x-y,b=y*Math.sqrt(3);const m=Math.max(r,g,b);
+ return [r,g,b].map(c=>Math.round(255*Math.pow(clamp(c/m,0,1),0.5)));}
+
+const $=id=>document.getElementById(id);
+const col=n=>{const p=document.createElement('span');p.style.color=`var(${n})`;document.body.appendChild(p);const c=getComputedStyle(p).color;p.remove();return c;};
+// 軸ごとの面内基底（e1×e2＝n）、層間隔（a/2単位）、厳密なCSL角
+const AX={
+ '001':{n:[0,0,1],e1:[1,0,0],e2:[0,1,0],dz:1,snap:[[5,4/5],[5,3/5],[13,12/13],[17,15/17],[25,24/25],[29,21/29]]},
+ '110':{n:norm([1,1,0]),e1:norm([-1,1,0]),e2:[0,0,1],dz:Math.SQRT1_2,snap:[[3,1/3],[9,7/9],[11,7/11],[19,17/19],[27,23/27],[3,-1/3]]},
+ '111':{n:norm([1,1,1]),e1:norm([1,-1,0]),e2:norm([1,1,-2]),dz:2/Math.sqrt(3),snap:[[3,1/2],[7,11/14],[13,23/26],[19,13/19],[21,13/14]]}};
+let ax='110',th=Math.acos(1/3)*R2D,mode=1,nl=2,tol=0.005,psi=0;
+$('axSel').innerHTML=Object.keys(AX).map(k=>`<button data-a="${k}">[${k}]</button>`).join('');
+$('laySel').innerHTML=[1,2,3].map(k=>`<button data-l="${k}">${k}層</button>`).join('');
+function setSnap(){$('snap').innerHTML=AX[ax].snap.map(([s,c])=>{const a=Math.acos(c)*R2D;return `<button data-t="${a}">Σ${s}　${a.toFixed(2)}°</button>`}).join('');}
+// 格子点の生成：層 k（0..L-1）、面内半径 rad 以内
+function lattice(L,rad){const A=AX[ax],M=Math.ceil(rad+L*2)+2,out=[];
+ for(let i=-M;i<=M;i++)for(let j=-M;j<=M;j++)for(let k=-M;k<=M;k++){if((i+j+k)&1)continue;const p=[i,j,k];const d=dot(p,A.n)/A.dz,li=Math.round(d);
+  if(Math.abs(d-li)>1e-6||li<0||li>=L)continue;const x=dot(p,A.e1),y=dot(p,A.e2);if(x*x+y*y>rad*rad)continue;out.push({p,x,y,l:li});}
+ return out;}
+const isLat=(q,t)=>{const r=q.map(Math.round);if((r[0]+r[1]+r[2])&1)return false;return Math.hypot(q[0]-r[0],q[1]-r[1],q[2]-r[2])<=t*2+1e-6;};// t は a 単位
+let cacheKey='',latShow=[],latStat=[];
+function rebuild(){const k=ax+nl;if(k!==cacheKey){latShow=lattice(nl,13);latStat=lattice(12,9);cacheKey=k;}}
+function planeIdx(){const A=AX[ax],m=norm(A.e1.map((v,i)=>Math.cos(psi*D2R)*v+Math.sin(psi*D2R)*A.e2[i]));const R=axisAngleToR(A.n,th);
+ return {m,a:toIndices(m,12,0.3),b:toIndices(mv(tr(R),m),12,0.3)};}
+function candidates(){const A=AX[ax],R=axisAngleToR(A.n,th),seen=new Set(),out=[];
+ for(let h=-4;h<=4;h++)for(let k=-4;k<=4;k++)for(let l=-4;l<=4;l++){const v=[h,k,l];if(!h&&!k&&!l)continue;if(Math.abs(dot(v,A.n))>1e-9)continue;if(gcd(gcd(h,k),l)!==1)continue;
+  const m=norm(v);let p=Math.atan2(dot(m,A.e2),dot(m,A.e1))*R2D;p=(p+360)%180;const key=p.toFixed(2);if(seen.has(key))continue;seen.add(key);
+  const b=toIndices(mv(tr(R),m),12,0.3);const sa=v.map(Math.abs).sort().join(),sb=b.idx.map(Math.abs).sort().join();
+  out.push({p,a:v,b:b.idx,ok:b.err<0.3,sym:b.err<0.3&&sa===sb,score:Math.max(...v.map(Math.abs))+(b.err<0.3?Math.max(...b.idx.map(Math.abs)):20)});}
+ return out.sort((x,y)=>(y.sym-x.sym)||(x.score-y.score)).slice(0,8);}
+function fit(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return [c,r.width,r.height];}
+function draw(){rebuild();const A=AX[ax],R=axisAngleToR(A.n,th);
+ const [c,W,H]=fit($('cv'));c.clearRect(0,0,W,H);const S=Math.min(W,H)/2/11.5,cx=W/2,cy=H/2+8;
+ const cA=col('--A'),cB=col('--B'),cC=col('--acc'),ink=col('--ink'),mute=col('--mute');
+ const m=planeIdx().m,mx=dot(m,A.e1),my=dot(m,A.e2);
+ const rad=[5.2,3.6,2.5].map(r=>r*Math.max(.75,Math.min(1.25,S/26)));
+ const pts=[];
+ for(const s of latShow){const sideA=mode===0||(s.x*mx+s.y*my)<0;if(sideA)pts.push({x:s.x,y:s.y,l:s.l,who:'A'});
+  const q=mv(R,s.p);const x=dot(q,A.e1),y=dot(q,A.e2);if(Math.hypot(x,y)>13)continue;
+  if(mode===1&&(x*mx+y*my)<0&&!isLat(q,tol))continue;
+  pts.push({x,y,l:s.l,who:'B',co:isLat(q,tol),ghost:mode===1&&(x*mx+y*my)<0});}
+ pts.sort((a,b)=>b.l-a.l);
+ for(const p of pts){const X=cx+p.x*S,Y=cy-p.y*S,r=rad[p.l];
+  if(p.who==='A'){c.beginPath();c.arc(X,Y,r,0,7);c.fillStyle=cA;c.globalAlpha=mode===0?.55:.85;c.fill();c.globalAlpha=1;}
+  else{if(!p.ghost){c.beginPath();c.arc(X,Y,r*(mode===0?.62:1),0,7);c.fillStyle=cB;c.globalAlpha=.85;c.fill();c.globalAlpha=1;}
+   if(p.co){c.beginPath();c.arc(X,Y,r+4,0,7);c.strokeStyle=cC;c.lineWidth=p.ghost?1.2:2.5;c.stroke();}}}
+ if(mode===1){const L=13*S;c.strokeStyle=ink;c.lineWidth=2;c.setLineDash([8,6]);c.beginPath();c.moveTo(cx-my*L,cy-mx*L);c.lineTo(cx+my*L,cy+mx*L);c.stroke();c.setLineDash([]);
+  c.font='700 24px "BIZ UDPGothic",sans-serif';c.textAlign='center';c.lineWidth=6;c.strokeStyle=col('--card');for(const [t,cc,sg] of [['A',cA,-1],['B',cB,1]]){const X=cx+sg*mx*S*5.5,Y=cy-sg*my*S*5.5+8;c.strokeText(t,X,Y);c.fillStyle=cc;c.fillText(t,X,Y);}}
+ c.strokeStyle=mute;c.lineWidth=1.5;c.beginPath();c.arc(cx,cy,6,0,7);c.stroke();c.beginPath();c.arc(cx,cy,1.8,0,7);c.fillStyle=mute;c.fill();
+ c.font='13px "BIZ UDPGothic",sans-serif';c.fillStyle=mute;c.textAlign='right';
+ const e1=toIndices(A.e1).idx,e2=toIndices(A.e2).idx;c.fillText(`横：[${fmtIdxPlain(e1)}]　縦：[${fmtIdxPlain(e2)}]（結晶A）`,W-12,H-12);
+ $('layHint').textContent=nl>1?'大きい点ほど手前の層':'';
+ // Σ
+ const sg=sigmaOfR(R,400,1e-6);
+ if(th<0.005){$('sig').textContent='Σ1';$('sigNote').textContent='回転なし（すべての格子点が一致）';}
+ else if(sg){$('sig').textContent='Σ'+sg;$('sigNote').textContent=`回転行列 R の成分がすべて分母 ${sg} 以下の有理数になる（Σ = 1/一致点の割合）`;}
+ else{const d=cslDeviations(R).sort((a,b)=>a.dev/a.brandon-b.dev/b.brandon)[0];$('sig').textContent='一致なし';$('sigNote').textContent=`厳密な一致点はない（無理数の回転）。最も近いのは Σ${d.sigma}${d.tag}（ずれ ${d.dev.toFixed(2)}°、Brandon上限 ${d.brandon.toFixed(2)}°）`;}
+ // 統計
+ let n=0,k=0;for(const s of latStat){n++;if(isLat(mv(R,s.p),tol))k++;}
+ $('frac').textContent=k?`1 / ${(n/k).toFixed(2)}`:'0';$('fracNote').textContent=`半径 4.5a・12層の範囲で、結晶Bの格子点 ${n} 個中 ${k} 個が結晶Aの格子点と一致（許容距離 ${tol.toFixed(3)}a）。端の影響で Σ とわずかにずれることがある。`;
+ // 粒界面
+ const P=planeIdx();$('plane').innerHTML=mode===1?`(${fmtIdx(P.a.idx)})<sub>A</sub> ∥ (${fmtIdx(P.b.idx)})<sub>B</sub>`:'双結晶表示で表示';
+ const sa=P.a.idx.map(Math.abs).sort().join(),sb=P.b.idx.map(Math.abs).sort().join();
+ $('planeNote').textContent=mode!==1?'':P.b.err>0.3?'結晶B側は低指数で表せない面（非対称な粒界）':sa===sb?'両側で同じ指数族の面：対称傾角粒界':'両側で指数族が異なる：非対称傾角粒界';
+ // ボタンの状態
+ document.querySelectorAll('#axSel button').forEach(b=>b.classList.toggle('on',b.dataset.a===ax));
+ document.querySelectorAll('#modeSel button').forEach(b=>b.classList.toggle('on',+b.dataset.m===mode));
+ document.querySelectorAll('#laySel button').forEach(b=>b.classList.toggle('on',+b.dataset.l===nl));
+ document.querySelectorAll('#snap button').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.t-th)<0.005));
+ $('bxCtl').style.display=mode===1?'block':'none';
+ $('planes').innerHTML=candidates().map(q=>`<button data-p="${q.p}" class="${Math.abs(q.p-psi)<0.05?'on':''}">(${fmtIdx(q.a)})/(${q.ok?fmtIdx(q.b):'高指数'})</button>`).join('');
+ $('tolV').textContent=tol.toFixed(3)+' a';}
+function setTh(v,src){th=clamp(+v||0,0,180);if(src!=='r')$('ang').value=th;if(src!=='n')$('angN').value=th.toFixed(2);draw();}
+function setPsi(v,src){psi=((+v||0)%180+180)%180;if(src!=='r')$('psi').value=psi;if(src!=='n')$('psiN').value=psi.toFixed(1);draw();}
+$('ang').addEventListener('input',e=>setTh(e.target.value,'r'));$('angN').addEventListener('change',e=>setTh(e.target.value,'n'));
+$('psi').addEventListener('input',e=>setPsi(e.target.value,'r'));$('psiN').addEventListener('change',e=>setPsi(e.target.value,'n'));
+$('axSel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ax=b.dataset.a;setSnap();const c=candidates()[0];setTh(Math.acos(AX[ax].snap[0][1])*R2D);if(c)setPsi(candidates()[0].p);});
+$('snap').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTh(b.dataset.t);});
+$('modeSel').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mode=+b.dataset.m;draw();}});
+$('laySel').addEventListener('click',e=>{const b=e.target.closest('button');if(b){nl=+b.dataset.l;draw();}});
+$('planes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPsi(b.dataset.p);});
+$('tol').addEventListener('input',e=>{tol=+e.target.value;draw();});
+const ro=new ResizeObserver(()=>draw());ro.observe($('box'));
+new MutationObserver(()=>draw()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+// 開始状態：Σ3（[110]軸 70.53°）の整合双晶界面 (1̄11)
+setSnap();$('ang').value=th;$('angN').value=th.toFixed(2);
+{const c=candidates().find(q=>q.sym&&q.a.map(Math.abs).join()==='1,1,1');psi=c?c.p:0;$('psi').value=psi;$('psiN').value=psi.toFixed(1);}
+draw();
+if(document.fonts)document.fonts.ready.then(draw);
+}
+</script>
+</body>
+</html>

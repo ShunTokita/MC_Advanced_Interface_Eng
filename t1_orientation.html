@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>結晶方位ビューア</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE 講義用の計測器。静かで正確
+   IDEA EBSD解析ソフトの方位ウィンドウ：試料に置いた立方体と、その極点図・IPF
+   PICTURE 試料座標系の中で回る単位格子（立方体）。ドラッグで視点を変える
+   COLOUR 講義テンプレートのオフホワイト地、結晶軸は赤・緑・青、強調は朱 #DB4628
+   TYPE BIZ UDPGothic（UD書体）、数値は等幅数字
+   LAYOUT 左に入力、中央に立方体、右に極点図とIPF。下に行列と指数の読み取り。狭い画面では縦積み */
+:root{color-scheme:light dark;--bg:light-dark(#F7F7F5,#15171a);--card:light-dark(#ffffff,#1f2226);--ink:light-dark(#111,#eceae6);--mute:light-dark(#5b5f66,#a3a7ad);--line:light-dark(#d9dad6,#353940);--acc:light-dark(#DB4628,#ff7a5c);--r:light-dark(#d81b1b,#ff6b6b);--g:light-dark(#0f9d2a,#5fd77a);--b:light-dark(#0038e0,#7d9bff);--y:light-dark(#d99a00,#ffc94a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "BIZ UDPGothic","Yu Gothic","游ゴシック",YuGothic,"Hiragino Sans",sans-serif;overflow-x:clip}
+header{padding:18px max(3vw,16px) 10px;border-bottom:2px solid var(--acc);display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+h1{font-size:clamp(26px,3vw,36px);line-height:1.1;margin:0;letter-spacing:-.01em}
+header p{margin:0;color:var(--mute);font-size:14px}
+main{display:grid;grid-template-columns:300px minmax(0,1fr) 330px;gap:16px;padding:16px max(3vw,16px)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+h2{font-size:17px;margin:0 0 8px}
+label{display:block;font-size:14px;color:var(--mute)}
+.row{display:grid;grid-template-columns:2.2em minmax(0,1fr) 5.2em;gap:8px;align-items:center;margin:6px 0}
+.row b{font-size:17px}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+input[type=number],input[type=text]{font:inherit;font-size:16px;width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{font:inherit;font-size:15px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.fig{position:relative;min-height:440px;background:var(--card);border:1px solid var(--line);border-radius:8px;touch-action:none}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.fig .hint{position:absolute;left:12px;bottom:8px;font-size:13px;color:var(--mute);pointer-events:none}
+.small{position:relative;aspect-ratio:1/1;width:100%}
+.small canvas{position:absolute;inset:0;width:100%;height:100%}
+.side{display:grid;gap:16px;align-content:start}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;padding:0 max(3vw,16px) 24px}
+.big{font-size:26px;font-weight:700;letter-spacing:.02em}
+.bar{text-decoration:overline}
+table.m{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:6px 0}
+table.m td{padding:2px 10px;text-align:right;border-left:1px solid var(--line)}
+table.m td:first-child{border-left:2px solid var(--ink)}table.m td:last-child{border-right:2px solid var(--ink)}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.err{color:var(--acc);font-size:14px;min-height:1.2em}
+.pins{list-style:none;padding:0;margin:8px 0 0;font-size:14px}
+.pins li{display:flex;gap:8px;align-items:center;margin:4px 0}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+details{margin-top:8px}
+.run{margin-top:10px;width:100%;font-weight:700;border-color:var(--acc);color:var(--acc)}
+.run:hover{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.row.cur b{color:var(--acc)}.row.cur{background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:6px}
+.anim{position:absolute;left:12px;right:12px;top:10px;font-size:15px;font-weight:700;color:var(--acc);background:color-mix(in srgb,var(--card) 88%,transparent);padding:6px 10px;border-radius:6px;pointer-events:none}
+table.m tr.r0 td{color:var(--r)}table.m tr.r1 td{color:var(--g)}table.m tr.r2 td{color:var(--b)}summary{cursor:pointer;color:var(--mute);font-size:14px}
+.scroll{overflow-x:auto}
+table.eq{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+table.eq td,table.eq th{padding:2px 8px;text-align:right;border-bottom:1px solid var(--line)}
+@media(max-width:1100px){main{grid-template-columns:280px minmax(0,1fr)}.side{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}}
+@media(max-width:720px){main{grid-template-columns:minmax(0,1fr)}.fig{min-height:340px;order:-1}}
+</style>
+</head>
+<body>
+<header><h1>結晶方位ビューア</h1><p>立方晶・Bunge のオイラー角（φ1, Φ, φ2）。試料座標系は RD・TD・ND</p></header>
+<main>
+ <section class="panel" aria-label="入力">
+  <h2>オイラー角</h2>
+  <div class="row" id="er0"><b>φ1</b><input type="range" id="s0" min="0" max="360" step="0.5"><input type="number" id="n0" min="0" max="360" step="0.5"></div>
+  <div class="row" id="er1"><b>Φ</b><input type="range" id="s1" min="0" max="180" step="0.5"><input type="number" id="n1" min="0" max="180" step="0.5"></div>
+  <div class="row" id="er2"><b>φ2</b><input type="range" id="s2" min="0" max="360" step="0.5"><input type="number" id="n2" min="0" max="360" step="0.5"></div>
+  <button class="run" data-mode="euler" data-l="▶ 回転を実行（φ1 → Φ → φ2）">▶ 回転を実行（φ1 → Φ → φ2）</button>
+  <h2 style="margin-top:14px">代表的な方位</h2>
+  <div class="chips" id="presets"></div>
+  <h2 style="margin-top:14px">ミラー指数から入力</h2>
+  <label for="hkl">ND ∥ (hkl)　例：0 1 1</label><input type="text" id="hkl" value="0 1 1">
+  <label for="uvw" style="margin-top:6px">RD ∥ [uvw]　例：2 -1 1</label><input type="text" id="uvw" value="2 -1 1">
+  <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button id="fromIdx">この方位にする</button></div>
+  <div class="err" id="idxErr"></div>
+ </section>
+ <section class="fig" id="cubeBox" aria-label="試料座標系の中の立方体"><canvas id="cube"></canvas><div class="anim" id="animTxt" hidden></div><div class="hint">ドラッグで視点を回転</div></section>
+ <div class="side">
+  <section class="panel">
+   <h2>極点図（試料座標系）</h2>
+   <div class="chips" id="pfSel"></div>
+   <div class="small" style="margin-top:8px"><canvas id="pf"></canvas></div>
+   <div class="chips" style="margin-top:8px"><button id="pin">この方位を固定表示</button><button id="clear">固定を消す</button><button id="bg">Brass と Goss を重ねる</button></div>
+   <ul class="pins" id="pins"></ul>
+  </section>
+  <section class="panel">
+   <h2>逆極点図（IPF）</h2>
+   <div class="chips" id="ipfSel"></div>
+   <div class="small" style="margin-top:8px;aspect-ratio:1.25/1"><canvas id="ipf"></canvas></div>
+  </section>
+ </div>
+</main>
+<section class="read">
+ <div class="panel"><h2>ミラー指数表記 (hkl)[uvw]</h2><div class="big" id="millerOut"></div><p class="note" id="millerNote"></p></div>
+ <div class="panel"><h2>回転行列 g（試料 → 結晶）</h2><div class="scroll"><table class="m" id="gOut"></table></div>
+  <button class="run" data-mode="matrix" data-l="▶ 回転を実行（行列の変化を見る）">▶ 回転を実行（行列の変化を見る）</button>
+  <p class="note">第1列＝RD、第2列＝TD、第3列＝ND を結晶座標で表したもの。各行は結晶の [100]・[010]・[001] を試料座標で表したもの。</p></div>
+ <div class="panel"><h2>軸＋回転角</h2><div class="big" id="aaOut"></div><button class="run" data-mode="axis" data-l="▶ 回転を実行（1回の回転）">▶ 回転を実行（1回の回転）</button><p class="note">試料座標系を回して結晶座標系に重ねる回転。軸は試料座標系で表示。</p>
+  <details><summary>同じ方位を表す24組のオイラー角</summary><div class="scroll"><table class="eq" id="eqOut"></table></div><p class="note">立方晶の回転対称操作 S を掛けた S·g はすべて同じ方位を表す。</p></details></div>
+</section>
+<script>
+{
+// ===== 共通計算（立方晶の結晶方位） =====
+const D2R=Math.PI/180,R2D=180/Math.PI;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const mul=(A,B)=>A.map((r,i)=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+const tr=A=>[[A[0][0],A[1][0],A[2][0]],[A[0][1],A[1][1],A[2][1]],[A[0][2],A[1][2],A[2][2]]];
+const mv=(A,v)=>A.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=v=>{const l=Math.hypot(...v);return l?v.map(x=>x/l):v};
+// Bunge (ZXZ) 受動回転：試料座標 → 結晶座標
+function eulerToG(p1,P,p2){p1*=D2R;P*=D2R;p2*=D2R;
+ const c1=Math.cos(p1),s1=Math.sin(p1),c=Math.cos(P),s=Math.sin(P),c2=Math.cos(p2),s2=Math.sin(p2);
+ return [[c1*c2-s1*s2*c, s1*c2+c1*s2*c, s2*s],
+         [-c1*s2-s1*c2*c,-s1*s2+c1*c2*c, c2*s],
+         [s1*s, -c1*s, c]];}
+function gToEuler(g){const P=Math.acos(clamp(g[2][2],-1,1));let p1,p2;
+ if(Math.abs(Math.sin(P))<1e-8){p1=Math.atan2(g[0][1],g[0][0]);p2=0;}
+ else{p1=Math.atan2(g[2][0],-g[2][1]);p2=Math.atan2(g[0][2],g[1][2]);}
+ const w=x=>((x*R2D)%360+360)%360;return [w(p1),P*R2D,w(p2)];}
+const angleOf=R=>Math.acos(clamp((R[0][0]+R[1][1]+R[2][2]-1)/2,-1,1))*R2D;
+function axisOf(R){const t=angleOf(R)*D2R;
+ if(t<1e-9)return [0,0,1];
+ if(Math.PI-t>1e-4){return norm([R[2][1]-R[1][2],R[0][2]-R[2][0],R[1][0]-R[0][1]]);}
+ const v=[0,1,2].map(i=>Math.sqrt(Math.max(0,(R[i][i]+1)/2)));
+ const k=v.indexOf(Math.max(...v));
+ for(let i=0;i<3;i++)if(i!==k)v[i]=Math.sign(R[k][i]+R[i][k]||1)*v[i];
+ return norm(v);}
+// 能動回転（Rodrigues）
+function axisAngleToR(n,deg){n=norm(n);const t=deg*D2R,c=Math.cos(t),s=Math.sin(t),C=1-c,[x,y,z]=n;
+ return [[c+x*x*C, x*y*C-z*s, x*z*C+y*s],[y*x*C+z*s, c+y*y*C, y*z*C-x*s],[z*x*C-y*s, z*y*C+x*s, c+z*z*C]];}
+// 立方晶の24個の回転対称操作
+const SYM=(()=>{const P=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]],out=[];
+ for(const p of P)for(let sg=0;sg<8;sg++){const S=[[0,0,0],[0,0,0],[0,0,0]];
+  for(let i=0;i<3;i++)S[i][p[i]]=(sg>>i&1)?-1:1;
+  const det=S[0][0]*(S[1][1]*S[2][2]-S[1][2]*S[2][1])-S[0][1]*(S[1][0]*S[2][2]-S[1][2]*S[2][0])+S[0][2]*(S[1][0]*S[2][1]-S[1][1]*S[2][0]);
+  if(det===1)out.push(S);}
+ out.sort((a,b)=>angleOf(a)-angleOf(b));return out;})();
+// 軸を基本三角形 h≥k≥l≥0 に並べ替え
+const canonAxis=v=>v.map(Math.abs).sort((a,b)=>b-a);
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a;}
+// 実数ベクトルを小さな整数の指数で近似
+function toIndices(v,maxN=12,tol=0.6){const m=Math.max(...v.map(Math.abs));if(!m)return {idx:[0,0,0],err:0};
+ let best=null;for(let s=1;s<=maxN;s++){const c=v.map(x=>Math.round(x/m*s));if(!c.some(x=>x))continue;
+  const err=Math.acos(clamp(dot(norm(c),norm(v)),-1,1))*R2D;
+  if(!best||err<best.err-1e-9)best={c,err};if(err<tol)break;}
+ const g=best.c.reduce((a,b)=>gcd(a,b));return {idx:best.c.map(x=>(x/(g||1))+0),err:best.err};}
+const fmtIdx=(a)=>a.map(x=>x<0?'<span class="bar">'+(-x)+'</span>':String(x)).join('');
+const fmtIdxPlain=(a)=>a.map(x=>x<0?'-'+(-x):String(x)).join(' ');
+// 方位差：Δg = gB·gA^T。24通りの S·Δg を返す
+function misorientations(gA,gB){const dg=mul(gB,tr(gA));
+ return SYM.map((S,i)=>{const M=mul(S,dg);return {i,M,angle:angleOf(M),axis:axisOf(M)};});}
+function disorientation(gA,gB){const L=misorientations(gA,gB);let b=L[0];for(const e of L)if(e.angle<b.angle-1e-9)b=e;
+ return {...b,canon:canonAxis(b.axis),dg:mul(gB,tr(gA)),list:L};}
+// CSL表（立方晶、Σ≤29）。角度は最小方位差、軸は基本三角形内
+const CSL=[[3,60.00,[1,1,1]],[5,36.87,[1,0,0]],[7,38.21,[1,1,1]],[9,38.94,[1,1,0]],[11,50.48,[1,1,0]],
+ [13,22.62,[1,0,0],'a'],[13,27.80,[1,1,1],'b'],[15,48.19,[2,1,0]],[17,28.07,[1,0,0],'a'],[17,61.93,[2,2,1],'b'],
+ [19,26.53,[1,1,0],'a'],[19,46.83,[1,1,1],'b'],[21,21.79,[1,1,1],'a'],[21,44.42,[2,1,1],'b'],[23,40.46,[3,1,1]],
+ [25,16.26,[1,0,0],'a'],[25,51.68,[3,3,1],'b'],[27,31.59,[1,1,0],'a'],[27,35.43,[2,1,0],'b'],[29,43.60,[1,0,0],'a'],[29,46.40,[2,2,1],'b']]
+ .map(([s,a,ax,t])=>({sigma:s,tag:t||'',angle:a,axis:ax,R:axisAngleToR(ax,a)}));
+// Δgと等価な全行列（両側の対称操作と入れ替え）
+function equivalents(dg){const out=[];for(const Si of SYM){const A=mul(Si,dg);for(const Sj of SYM){const E=mul(A,Sj);out.push(E,tr(E));}}return out;}
+function cslDeviations(dg){const E=equivalents(dg);
+ return CSL.map(c=>{const RT=tr(c.R);let m=180;for(const e of E){const a=angleOf(mul(e,RT));if(a<m)m=a;}
+  return {...c,dev:m,brandon:15/Math.sqrt(c.sigma),palumbo:15*Math.pow(c.sigma,-5/6)};});}
+// 回転行列の有理数性からΣを求める
+function sigmaOfR(R,maxM=400,tol=2e-4){for(let m=1;m<=maxM;m++){let ok=true;
+  for(const r of R)for(const x of r){if(Math.abs(m*x-Math.round(m*x))>tol*m){ok=false;break;}}
+  if(ok){let s=m;while(s%2===0)s/=2;return s;}}return null;}
+// 立体投影（北半球）。z<0は反転
+function stereo(v){let [x,y,z]=norm(v);if(z<-1e-9){x=-x;y=-y;z=-z;}return [x/(1+z),y/(1+z)];}
+// IPF：結晶方向を [001]-[101]-[111] 三角形へ
+function ipfReduce(v){const a=v.map(Math.abs).sort((p,q)=>q-p);return [a[1],a[2],a[0]];} // x≥y≥0, z最大
+function ipfColor(v){const [x,y,z]=norm(ipfReduce(v));
+ // 三角形の頂点 001(赤), 101(緑), 111(青) の重心座標
+ const r=z-x,g=x-y,b=y*Math.sqrt(3);const m=Math.max(r,g,b);
+ return [r,g,b].map(c=>Math.round(255*Math.pow(clamp(c/m,0,1),0.5)));}
+
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888';
+const col=n=>{const p=document.createElement('span');p.style.color=`var(${n})`;document.body.appendChild(p);const c=getComputedStyle(p).color;p.remove();return c;};
+const PRE=[['Cube',[0,0,0],'{001}<100>'],['Goss',[0,45,0],'{110}<001>'],['Brass',[35,45,0],'{110}<112>'],['Copper',[90,35,45],'{112}<111>'],['S',[59,37,63],'{123}<634>']];
+let E=[35,45,0],view={az:-58,el:20},pfFam='110',ipfAx=2,pins=[];
+const PINC=['--b','--r','--g','--y'];
+function setE(e,src){if(typeof anim!=='undefined'&&anim)stopAnim();E=e.map(x=>Math.round(x*100)/100);for(let i=0;i<3;i++){if(src!=='s'+i)$('s'+i).value=E[i];if(src!=='n'+i)$('n'+i).value=E[i];}draw();}
+for(let i=0;i<3;i++){$('s'+i).addEventListener('input',e=>{const a=[...E];a[i]=+e.target.value;setE(a,'s'+i)});$('n'+i).addEventListener('change',e=>{const a=[...E];a[i]=+e.target.value||0;setE(a,'n'+i)});}
+$('presets').innerHTML=PRE.map((p,i)=>`<button data-i="${i}" title="${p[2]}">${p[0]}</button>`).join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setE(PRE[b.dataset.i][1])});
+$('pfSel').innerHTML=['100','110','111'].map(f=>`<button data-f="${f}">{${f}}</button>`).join('');
+$('pfSel').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pfFam=b.dataset.f;draw();}});
+$('ipfSel').innerHTML=['RD','TD','ND'].map((f,i)=>`<button data-i="${i}">${f} 方向</button>`).join('');
+$('ipfSel').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ipfAx=+b.dataset.i;draw();}});
+const parse=s=>{const a=s.trim().split(/[\s,]+/).map(Number);return a.length===3&&a.every(Number.isFinite)?a:null;};
+$('fromIdx').addEventListener('click',()=>{const h=parse($('hkl').value),u=parse($('uvw').value);
+ if(!h||!u){$('idxErr').textContent='3つの整数を空白で区切って入力してください。';return;}
+ if(Math.abs(dot(h,u))>1e-9){$('idxErr').textContent=`(hkl)と[uvw]が直交していません（h·u＋k·v＋l·w＝${dot(h,u)}）。`;return;}
+ $('idxErr').textContent='';const c1=norm(u),c3=norm(h),c2=cross(c3,c1);
+ setE(gToEuler([[c1[0],c2[0],c3[0]],[c1[1],c2[1],c3[1]],[c1[2],c2[2],c3[2]]]));});
+$('pin').addEventListener('click',()=>{if(pins.length>=4)pins.shift();pins.push({e:[...E],name:curName()});draw();});
+$('clear').addEventListener('click',()=>{pins=[];draw();});
+$('bg').addEventListener('click',()=>{pins=[{e:[35,45,0],name:'Brass'},{e:[0,45,0],name:'Goss'}];pfFam='110';setE([0,45,0]);});
+const curName=()=>{const p=PRE.find(p=>p[1].every((x,i)=>Math.abs(x-E[i])<.01));return p?p[0]:`(${E.join(', ')})`;};
+function fit(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return [c,r.width,r.height];}
+// ---- 3D 立方体 ----
+function proj(p){const a=view.az*D2R,e=view.el*D2R;const x1=Math.cos(a)*p[0]-Math.sin(a)*p[1],y1=Math.sin(a)*p[0]+Math.cos(a)*p[1],z1=p[2];
+ return [x1,Math.cos(e)*y1-Math.sin(e)*z1,Math.sin(e)*y1+Math.cos(e)*z1];}// [screen x, depth, screen up]
+function arrow(c,o,p,color,lab,S,cx,cy,w){const a=proj(o),b=proj(p);const X=v=>cx+v[0]*S,Y=v=>cy-v[2]*S;
+ c.strokeStyle=color;c.fillStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(X(a),Y(a));c.lineTo(X(b),Y(b));c.stroke();
+ const ang=Math.atan2(Y(b)-Y(a),X(b)-X(a));c.beginPath();c.moveTo(X(b),Y(b));c.lineTo(X(b)-10*Math.cos(ang-.4),Y(b)-10*Math.sin(ang-.4));c.lineTo(X(b)-10*Math.cos(ang+.4),Y(b)-10*Math.sin(ang+.4));c.fill();
+ c.font='700 15px "BIZ UDPGothic",sans-serif';c.lineWidth=4;c.strokeStyle=col('--card');const cw=c.canvas.clientWidth,chh=c.canvas.clientHeight,tw=c.measureText(lab).width/2+6;const tx=clamp(X(b)+12*Math.cos(ang),tw,cw-tw),ty=clamp(Y(b)+12*Math.sin(ang)+5,16,chh-8);c.textAlign='center';c.strokeText(lab,tx,ty);c.fillText(lab,tx,ty);}
+function drawCube(){const [c,W,H]=fit($('cube'));c.clearRect(0,0,W,H);const S=Math.min(W,H)*0.23,cx=W/2,cy=H/2+22;
+ const tgt=tr(eulerToG(...E)),gt=anim?anim.A:tgt;
+ // 試料座標軸
+ const mute=col('--mute');[[[1,0,0],'RD'],[[0,1,0],'TD'],[[0,0,1],'ND']].forEach(([v,l])=>arrow(c,[0,0,0],v.map(x=>x*1.85),mute,l,S,cx,cy,1.5));
+ // 立方体の面（深さ順）
+ const fc=[col('--r'),col('--g'),col('--b')];const faces=[];
+ for(let ax=0;ax<3;ax++)for(const sgn of [-1,1]){const u=(ax+1)%3,v=(ax+2)%3,pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const q=[0,0,0];q[ax]=sgn;q[u]=a;q[v]=b;return mv(gt,q.map(x=>x*0.8));});
+  const n=[0,0,0];n[ax]=sgn;const ns=proj(mv(gt,n));faces.push({pts:pts.map(proj),depth:pts.map(proj).reduce((s,p)=>s+p[1],0)/4,ax,light:ns[1]});}
+ faces.sort((a,b)=>b.depth-a.depth);
+ if(anim){c.save();c.setLineDash([5,5]);c.globalAlpha=.45;c.strokeStyle=col('--mute');c.lineWidth=1;
+  for(let ax=0;ax<3;ax++)for(const sgn of [-1,1]){const u=(ax+1)%3,v=(ax+2)%3;c.beginPath();[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b],i)=>{const q=[0,0,0];q[ax]=sgn;q[u]=a;q[v]=b;const P=proj(mv(tgt,q.map(x=>x*0.8)));i?c.lineTo(cx+P[0]*S,cy-P[2]*S):c.moveTo(cx+P[0]*S,cy-P[2]*S);});c.closePath();c.stroke();}
+  c.restore();}
+ for(const f of faces){c.beginPath();f.pts.forEach((p,i)=>i?c.lineTo(cx+p[0]*S,cy-p[2]*S):c.moveTo(cx+p[0]*S,cy-p[2]*S));c.closePath();
+  c.globalAlpha=f.light<0?0.30:0.10;c.fillStyle=fc[f.ax];c.fill();c.globalAlpha=1;c.strokeStyle=col('--ink');c.lineWidth=f.light<0?1.6:0.6;c.stroke();}
+ if(anim&&anim.axis){const a=anim.axis,acc=col('--acc');c.save();c.setLineDash([7,5]);const P=proj(a.map(x=>-2.1*x));const Q=proj(a.map(x=>2.1*x));c.strokeStyle=acc;c.lineWidth=2;c.beginPath();c.moveTo(cx+P[0]*S,cy-P[2]*S);c.lineTo(cx+Q[0]*S,cy-Q[2]*S);c.stroke();c.restore();arrow(c,a.map(x=>1.55*x),a.map(x=>1.95*x),acc,'回転軸',S,cx,cy,2.5);}
+ // 結晶軸
+ ['[100]','[010]','[001]'].forEach((l,i)=>{const v=[0,0,0];v[i]=1.35;arrow(c,[0,0,0],mv(gt,v),fc[i],l,S,cx,cy,2.5);});
+}
+// ---- 極点図 ----
+function family(f){const b=f.split('').map(Number),out=[],seen=new Set();
+ const perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+ for(const p of perms)for(let s=0;s<8;s++){const v=p.map((k,i)=>b[k]*((s>>i&1)?-1:1));const k=v.join(',');if(!seen.has(k)){seen.add(k);out.push(v);}}
+ return out;}
+function drawPF(){const [c,W,H]=fit($('pf'));c.clearRect(0,0,W,H);const R=Math.min(W,H)/2-26,cx=W/2,cy=H/2;
+ c.strokeStyle=col('--ink');c.lineWidth=1.5;c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();c.strokeStyle=col('--line');c.lineWidth=1;
+ c.beginPath();c.moveTo(cx-R,cy);c.lineTo(cx+R,cy);c.moveTo(cx,cy-R);c.lineTo(cx,cy+R);c.stroke();
+ c.fillStyle=col('--mute');c.font='14px "BIZ UDPGothic",sans-serif';c.textAlign='left';c.fillText('RD',cx+R+4,cy+5);c.textAlign='center';c.fillText('TD',cx,cy-R-8);c.fillText('ND は紙面垂直',cx,cy+R+20);
+ $('pfSel').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.f===pfFam));
+ const fam=family(pfFam);const sets=[...pins.map((p,i)=>({e:p.e,c:col(PINC[i]),r:7,ring:true})),{e:E,c:col('--acc'),r:5,ring:false}];
+ for(const s of sets){const gt=tr(eulerToG(...s.e));for(const v of fam){const [x,y]=stereo(mv(gt,v));const X=cx+x*R,Y=cy-y*R;
+  c.beginPath();c.arc(X,Y,s.r,0,7);if(s.ring){c.strokeStyle=s.c;c.lineWidth=2.5;c.stroke();}else{c.fillStyle=s.c;c.fill();}}}
+ $('pins').innerHTML=pins.map((p,i)=>`<li><span class="dot" style="border:2.5px solid var(${PINC[i]})"></span>${p.name}　(${p.e.join(', ')})</li>`).join('')+`<li><span class="dot" style="background:var(--acc)"></span>現在の方位</li>`;}
+// ---- IPF ----
+let ipfImg=null,ipfKey='';
+function drawIPF(){const cv=$('ipf');const [c,W,H]=fit(cv);c.clearRect(0,0,W,H);
+ $('ipfSel').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===ipfAx));
+ const xm=0.4142,ym=0.366,pad=30,S=Math.min((W-2*pad)/xm,(H-2*pad)/ym),ox=pad,oy=H-pad;
+ const key=W+'x'+H;if(ipfKey!==key){const d=devicePixelRatio||1,img=c.createImageData(Math.round(W*d),Math.round(H*d));
+  for(let j=0;j<img.height;j++)for(let i=0;i<img.width;i++){const X=(i/d-ox)/S,Y=(oy-j/d)/S;if(Y<0||Y>X)continue;const r2=X*X+Y*Y;if(r2>1)continue;
+   const v=[2*X/(1+r2),2*Y/(1+r2),(1-r2)/(1+r2)];if(v[0]>v[2]+1e-9)continue;const cc=ipfColor(v),k=(j*img.width+i)*4;img.data[k]=cc[0];img.data[k+1]=cc[1];img.data[k+2]=cc[2];img.data[k+3]=255;}
+  ipfImg=img;ipfKey=key;}
+ c.putImageData(ipfImg,0,0);
+ c.strokeStyle=col('--ink');c.lineWidth=1.5;c.beginPath();c.moveTo(ox,oy);c.lineTo(ox+xm*S,oy);
+ for(let t=0;t<=1.0001;t+=0.02){const [x,y]=stereo([1,t,1]);c.lineTo(ox+x*S,oy-y*S);}c.closePath();c.stroke();
+ c.fillStyle=col('--ink');c.font='14px "BIZ UDPGothic",sans-serif';c.textAlign='center';c.fillText('001',ox,oy+18);c.fillText('101',ox+xm*S,oy+18);c.fillText('111',ox+ym*S,oy-ym*S-8);
+ const all=[...pins.map((p,i)=>({e:p.e,c:col(PINC[i]),ring:true})),{e:E,c:col('--ink'),ring:false}];
+ for(const s of all){const g=eulerToG(...s.e);const v=[g[0][ipfAx],g[1][ipfAx],g[2][ipfAx]];const [x,y]=stereo(ipfReduce(v));
+  c.beginPath();c.arc(ox+x*S,oy-y*S,s.ring?8:6,0,7);c.lineWidth=2.5;c.strokeStyle=s.c;if(!s.ring){c.fillStyle='#fff';c.fill();}c.stroke();}}
+// ---- 読み取り ----
+function drawRead(){const g=eulerToG(...E);const cl=k=>[g[0][k],g[1][k],g[2][k]];
+ const h=toIndices(cl(2)),u=toIndices(cl(0));
+ $('millerOut').innerHTML=`(${fmtIdx(h.idx)})[${fmtIdx(u.idx)}]`;
+ $('millerNote').textContent=(h.err>0.6||u.err>0.6)?`指数12以内で近似（ずれ ND ${h.err.toFixed(1)}°、RD ${u.err.toFixed(1)}°）`:'ND ∥ (hkl)、RD ∥ [uvw]';
+ $('gOut').innerHTML=g.map(r=>'<tr>'+r.map(x=>`<td>${x.toFixed(3)}</td>`).join('')+'</tr>').join('');
+ const gt=tr(g),th=angleOf(gt),ax=axisOf(gt),ai=toIndices(ax,12,1.0);
+ $('aaOut').innerHTML=th<0.01?'回転なし（0°）':`${th.toFixed(2)}°<div class="note" style="font-size:16px;color:var(--ink)">軸 [${ax.map(x=>x.toFixed(3)).join(', ')}]</div>`+(ai.err<0.5&&Math.max(...ai.idx.map(Math.abs))<=6?`<div class="note">≈ [${fmtIdx(ai.idx)}]</div>`:'');
+ $('eqOut').innerHTML='<tr><th>S</th><th>φ1</th><th>Φ</th><th>φ2</th></tr>'+SYM.map((S,i)=>{const e=gToEuler(mul(S,g));return `<tr><td>${i+1}</td>${e.map(x=>`<td>${x.toFixed(1)}</td>`).join('')}</tr>`}).join('');}
+function draw(){drawCube();drawPF();drawIPF();drawRead();}
+// ---- 回転のアニメーション ----
+let anim=null;
+const Rz=a=>axisAngleToR([0,0,1],a),Rx=a=>axisAngleToR([1,0,0],a),I3=[[1,0,0],[0,1,0],[0,0,1]];
+const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function plan(mode){const gt=tr(eulerToG(...E)),[a,b,c]=E;
+ if(mode==='euler'){const dur=x=>Math.abs(x)<0.01?0:Math.max(2.5,Math.min(4,Math.abs(x)/30));
+  return [{d:dur(a),f:t=>Rz(a*t),axis:()=>[0,0,1],txt:t=>`段階1：ND（Z）軸まわりに φ1 回転　${(a*t).toFixed(1)}° / ${a}°`,row:0},
+   {d:dur(b),f:t=>mul(Rz(a),Rx(b*t)),axis:()=>mv(Rz(a),[1,0,0]),txt:t=>`段階2：段階1で回った X′ 軸まわりに Φ 回転　${(b*t).toFixed(1)}° / ${b}°`,row:1},
+   {d:dur(c),f:t=>mul(mul(Rz(a),Rx(b)),Rz(c*t)),axis:()=>mv(mul(Rz(a),Rx(b)),[0,0,1]),txt:t=>`段階3：段階2で傾いた Z″ 軸まわりに φ2 回転　${(c*t).toFixed(1)}° / ${c}°`,row:2}].filter(s=>s.d>0);}
+ const th=angleOf(gt),ax=axisOf(gt),d=Math.max(3,Math.min(5,th/15));if(th<0.01)return [];
+ if(mode==='axis')return [{d,f:t=>axisAngleToR(ax,th*t),axis:()=>ax,txt:t=>`軸 [${ax.map(x=>x.toFixed(2)).join(', ')}] まわりに1回で回転　${(th*t).toFixed(1)}° / ${th.toFixed(1)}°`}];
+ return [{d,f:t=>axisAngleToR(ax,th*t),axis:()=>ax,txt:t=>`回転中の行列 g：各行＝結晶軸 [100]（赤）・[010]（緑）・[001]（青）の試料座標成分`,mat:true}];}
+function stopAnim(){anim=null;$('animTxt').hidden=true;document.querySelectorAll('.run').forEach(b=>b.textContent=b.dataset.l);[0,1,2].forEach(i=>$('er'+i).classList.remove('cur'));}
+function startAnim(mode){const st=plan(mode);if(!st.length){$('animTxt').hidden=false;$('animTxt').textContent='回転なし（Cube 方位：試料座標系と結晶座標系が一致）';setTimeout(()=>{if(!anim)$('animTxt').hidden=true},2000);return;}
+ if(reduce)st.forEach(s=>s.d=Math.min(s.d,0.6));
+ anim={mode,st,i:0,t0:performance.now(),A:I3,end:0};document.querySelectorAll('.run').forEach(b=>b.textContent='■ 止める');
+ const r=$('cubeBox').getBoundingClientRect();if(r.bottom<60||r.top>innerHeight-60)$('cubeBox').scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});
+ requestAnimationFrame(tick);}
+function tick(now){if(!anim)return;
+ if(anim.end){if(now>anim.end){stopAnim();draw();}else requestAnimationFrame(tick);return;}
+ const s=anim.st[anim.i],t=clamp((now-anim.t0)/1000/s.d,0,1),e=ease(t);
+ anim.A=s.f(e);anim.axis=s.axis();drawCube();
+ const box=$('animTxt');box.hidden=false;box.textContent=s.txt(e);
+ [0,1,2].forEach(i=>$('er'+i).classList.toggle('cur',s.row===i));
+ if(s.mat||anim.mode==='matrix')$('gOut').innerHTML=tr(anim.A).map((r,i)=>`<tr class="r${i}">`+r.map(x=>`<td>${(Math.abs(x)<5e-4?0:x).toFixed(3)}</td>`).join('')+'</tr>').join('');
+ if(t>=1){if(anim.i<anim.st.length-1){anim.i++;anim.t0=now+600;}else{anim.end=now+2500;box.textContent='完了：最初に指定した方位（点線）に一致';}}
+ requestAnimationFrame(tick);}
+document.querySelectorAll('.run').forEach(b=>b.addEventListener('click',()=>{if(anim){stopAnim();draw();}else startAnim(b.dataset.mode);}));
+// ドラッグ
+let drag=null;const cv=$('cube');
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,view.az,view.el];cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{if(!drag)return;view.az=drag[2]+(e.clientX-drag[0])*0.5;view.el=clamp(drag[3]+(e.clientY-drag[1])*0.4,-85,85);drawCube();});
+cv.addEventListener('pointerup',()=>{drag=null;cv.style.cursor='grab'});
+const ro=new ResizeObserver(()=>{ipfKey='';draw();});ro.observe($('cubeBox'));ro.observe($('pf'));ro.observe($('ipf'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ipfKey='';draw();});
+new MutationObserver(()=>draw()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+setE(E);
+if(document.fonts)document.fonts.ready.then(()=>draw());
+}
+</script>
+</body>
+</html>
