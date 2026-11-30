@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方位差の計算</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE 講義用の計算ノート。手順が順に見える
+   IDEA 板書の計算手順：方位A・B → Δg → 24個の対称回転操作 → 最小を選ぶ → CSLと照合
+   PICTURE 24個の対称回転操作で得た S·Δg の回転角を横棒で並べ、最小の1本だけ朱で光らせる
+   COLOUR 講義テンプレートのオフホワイト地、A は青、B は赤、選ばれた解は朱 #DB4628
+   TYPE BIZ UDPGothic、数値は等幅数字
+   LAYOUT 上段：入力と2つの立方体。中段：24本の棒と結果。下段：計算手順とCSL照合表 */
+:root{color-scheme:light dark;--bg:light-dark(#F7F7F5,#15171a);--card:light-dark(#ffffff,#1f2226);--ink:light-dark(#111,#eceae6);--mute:light-dark(#5b5f66,#a3a7ad);--line:light-dark(#d9dad6,#353940);--acc:light-dark(#DB4628,#ff7a5c);--r:light-dark(#d81b1b,#ff6b6b);--g:light-dark(#0f9d2a,#5fd77a);--b:light-dark(#0038e0,#7d9bff);--ok:light-dark(#0f7a2a,#6fe08a);--soft:light-dark(#e8e9e5,#2b2f35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "BIZ UDPGothic","Yu Gothic","游ゴシック",YuGothic,"Hiragino Sans",sans-serif;overflow-x:clip}
+header{padding:18px max(3vw,16px) 10px;border-bottom:2px solid var(--acc);display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+h1{font-size:clamp(26px,3vw,36px);line-height:1.1;margin:0;letter-spacing:-.01em}
+header p{margin:0;color:var(--mute);font-size:14px}
+.grid{display:grid;gap:16px;padding:16px max(3vw,16px) 0}
+.top{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr)}
+.mid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+h2{font-size:17px;margin:0 0 8px}
+.tagA{color:var(--b)}.tagB{color:var(--r)}
+.e3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.e3 label{font-size:13px;color:var(--mute)}
+input[type=number],select{font:inherit;font-size:16px;width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+button{font:inherit;font-size:15px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fig{position:relative;min-height:300px;background:var(--card);border:1px solid var(--line);border-radius:8px;touch-action:none}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.fig .hint{position:absolute;left:12px;bottom:8px;font-size:13px;color:var(--mute);pointer-events:none}
+.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;font-size:13px;font-variant-numeric:tabular-nums}
+.br{display:grid;grid-template-columns:2em minmax(0,1fr) 4.2em;gap:6px;align-items:center;height:22px}
+.br .tk{height:10px;background:var(--soft);border-radius:2px;position:relative}
+.br .tk i{position:absolute;left:0;top:0;bottom:0;background:var(--mute);border-radius:2px}
+.br.min .tk i{background:var(--acc)}.br.min{font-weight:700;color:var(--acc)}
+.br span:last-child{text-align:right}
+.big{font-size:clamp(30px,4vw,44px);font-weight:700;line-height:1.1}
+.bar{text-decoration:overline}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.gauge{position:relative;height:34px;margin:40px 0 30px;background:var(--soft);border-radius:4px}
+.gauge .mk{position:absolute;top:-4px;bottom:-4px;width:2px}
+.gauge .mk span{position:absolute;top:40px;transform:translateX(-50%);font-size:13px;white-space:nowrap}
+.gauge .pt{position:absolute;top:7px;width:20px;height:20px;border-radius:50%;background:var(--acc);transform:translateX(-50%);border:2px solid var(--card)}
+.verdict{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:15px}
+.yes{color:var(--ok);font-weight:700}.no{color:var(--acc);font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;padding:16px max(3vw,16px)}
+.steps h3{font-size:15px;margin:0 0 4px}
+table.m{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+table.m td{padding:1px 8px;text-align:right}
+table.m td:first-child{border-left:2px solid var(--ink)}table.m td:last-child{border-right:2px solid var(--ink)}
+.scroll{overflow-x:auto}
+table.csl{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;width:100%}
+table.csl th,table.csl td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.csl th{background:var(--soft);font-weight:700}
+table.csl td:first-child,table.csl th:first-child{text-align:left}
+table.csl tr.hit td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+@media(max-width:1000px){.top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.top .fig{grid-column:1/-1;order:-1}.mid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.bars{grid-template-columns:minmax(0,1fr)}}
+
+/* compact layout 2026-12 */
+body{font-size:14px;line-height:1.45}
+header{padding:8px max(2vw,12px) 6px;gap:2px 16px}
+h1{font-size:clamp(19px,1.7vw,23px)}
+header p{font-size:12.5px}
+.panel{padding:9px 12px}
+h2{font-size:14.5px;margin:0 0 5px}
+label{font-size:12.5px}
+button,select{font-size:13px;min-height:30px;padding:3px 9px}
+input[type=number],input[type=text]{font-size:14px;padding:3px 6px}
+input[type=range]{height:22px}
+.note{font-size:12.5px;margin-top:4px}
+.chips{gap:4px}
+
+.grid{gap:10px;padding:10px max(2vw,12px) 0}
+.fig{min-height:200px}
+.br{height:16.5px}
+.bars{font-size:12px}
+.big{font-size:clamp(26px,2.4vw,32px)}
+.gauge{height:26px;margin:34px 0 28px}.gauge .pt{top:4px;width:18px;height:18px}
+.verdict{font-size:13.5px}
+.steps{gap:10px;padding:10px max(2vw,12px)}
+.steps h3{font-size:13.5px}
+table.m{font-size:13px}
+.e3 label{font-size:12px}
+h2.tagB{margin-top:8px!important}
+</style>
+</head>
+<body>
+<header><h1>方位差の計算</h1><p>立方晶。Δg ＝ g<sub>B</sub>·g<sub>A</sub><sup>T</sup> に24個の対称回転操作を掛け、回転角が最小のものを方位差とする</p></header>
+<script>{const h=document.querySelector("header"),f=()=>document.documentElement.style.setProperty("--hh",h.offsetHeight+"px");f();new ResizeObserver(f).observe(h);}</script>
+<div class="grid top">
+ <section class="panel"><h2 class="tagA">結晶A（φ1, Φ, φ2）</h2>
+  <div class="e3"><div><label for="a0">φ1</label><input type="number" id="a0" step="0.5"></div><div><label for="a1">Φ</label><input type="number" id="a1" step="0.5"></div><div><label for="a2">φ2</label><input type="number" id="a2" step="0.5"></div></div>
+  <h2 class="tagB" style="margin-top:14px">結晶B（φ1, Φ, φ2）</h2>
+  <div class="e3"><div><label for="b0">φ1</label><input type="number" id="b0" step="0.5"></div><div><label for="b1">Φ</label><input type="number" id="b1" step="0.5"></div><div><label for="b2">φ2</label><input type="number" id="b2" step="0.5"></div></div>
+  <div class="chips"><button id="rand">ランダムな組</button><button id="swap">A と B を入れ替え</button></div>
+ </section>
+ <section class="fig" id="cubeBox" aria-label="結晶AとBの立方体"><canvas id="cube"></canvas><div class="hint">ドラッグで視点を回転</div></section>
+ <section class="panel"><h2>CSL方位関係から結晶Bを作る</h2>
+  <label for="sig" class="note" style="margin:0">結晶Aに対する方位関係</label><select id="sig"></select>
+  <label for="dev" class="note">理想方位からのずれ　<b id="devv"></b></label><input type="range" id="dev" min="0" max="12" step="0.1" value="0">
+  <div class="chips"><button id="make">結晶Bに設定</button><button id="dax">ずれの軸を変える</button></div>
+  <p class="note" id="daxv"></p>
+ </section>
+</div>
+<div class="grid mid">
+ <section class="panel"><h2>対称回転操作 S<sub>i</sub>（24個）を掛けた S<sub>i</sub>·Δg の回転角</h2><div class="bars" id="bars"></div>
+  <p class="note">どれも同じ粒界を表す。慣例として回転角が最小のもの（朱）を方位差（misorientation）とする。立方晶では最大 62.8°。</p></section>
+ <section class="panel"><h2>方位差</h2><div class="big" id="ang"></div><div style="font-size:16px;font-weight:700" id="axis"></div>
+  <h2 style="margin-top:8px" id="near"></h2>
+  <div class="gauge" id="gauge"></div>
+  <div class="verdict" id="verd"></div>
+  <p class="note">Brandon：Δθ ≤ 15°Σ<sup>−1/2</sup>　Palumbo–Aust：Δθ ≤ 15°Σ<sup>−5/6</sup>。Δθ は理想のCSL方位関係からのずれの角度。</p></section>
+</div>
+<section class="steps" aria-label="計算手順">
+ <div class="panel"><h3>① 方位行列 g<sub>A</sub></h3><div class="scroll"><table class="m" id="gA"></table></div></div>
+ <div class="panel"><h3>② 方位行列 g<sub>B</sub></h3><div class="scroll"><table class="m" id="gB"></table></div></div>
+ <div class="panel"><h3>③ Δg ＝ g<sub>B</sub>·g<sub>A</sub><sup>T</sup></h3><div class="scroll"><table class="m" id="dg"></table></div><p class="note">回転角 θ ＝ arccos[(tr Δg − 1)/2] ＝ <b id="raw"></b></p></div>
+ <div class="panel"><h3>④ 最小解 S<sub>i</sub>·Δg</h3><div class="scroll"><table class="m" id="best"></table></div><p class="note" id="bestS"></p></div>
+</section>
+<section style="padding:0 max(2vw,12px) 16px"><div class="panel"><h2>Σ29 までのCSLとの照合</h2><div class="scroll"><table class="csl" id="cslT"></table></div></div></section>
+<script>
+{
+// ===== 共通計算（立方晶の結晶方位） =====
+const D2R=Math.PI/180,R2D=180/Math.PI;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const mul=(A,B)=>A.map((r,i)=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+const tr=A=>[[A[0][0],A[1][0],A[2][0]],[A[0][1],A[1][1],A[2][1]],[A[0][2],A[1][2],A[2][2]]];
+const mv=(A,v)=>A.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=v=>{const l=Math.hypot(...v);return l?v.map(x=>x/l):v};
+// Bunge (ZXZ) 受動回転：試料座標 → 結晶座標
+function eulerToG(p1,P,p2){p1*=D2R;P*=D2R;p2*=D2R;
+ const c1=Math.cos(p1),s1=Math.sin(p1),c=Math.cos(P),s=Math.sin(P),c2=Math.cos(p2),s2=Math.sin(p2);
+ return [[c1*c2-s1*s2*c, s1*c2+c1*s2*c, s2*s],
+         [-c1*s2-s1*c2*c,-s1*s2+c1*c2*c, c2*s],
+         [s1*s, -c1*s, c]];}
+function gToEuler(g){const P=Math.acos(clamp(g[2][2],-1,1));let p1,p2;
+ if(Math.abs(Math.sin(P))<1e-8){p1=Math.atan2(g[0][1],g[0][0]);p2=0;}
+ else{p1=Math.atan2(g[2][0],-g[2][1]);p2=Math.atan2(g[0][2],g[1][2]);}
+ const w=x=>((x*R2D)%360+360)%360;return [w(p1),P*R2D,w(p2)];}
+const angleOf=R=>Math.acos(clamp((R[0][0]+R[1][1]+R[2][2]-1)/2,-1,1))*R2D;
+function axisOf(R){const t=angleOf(R)*D2R;
+ if(t<1e-9)return [0,0,1];
+ if(Math.PI-t>1e-4){return norm([R[2][1]-R[1][2],R[0][2]-R[2][0],R[1][0]-R[0][1]]);}
+ const v=[0,1,2].map(i=>Math.sqrt(Math.max(0,(R[i][i]+1)/2)));
+ const k=v.indexOf(Math.max(...v));
+ for(let i=0;i<3;i++)if(i!==k)v[i]=Math.sign(R[k][i]+R[i][k]||1)*v[i];
+ return norm(v);}
+// 能動回転（Rodrigues）
+function axisAngleToR(n,deg){n=norm(n);const t=deg*D2R,c=Math.cos(t),s=Math.sin(t),C=1-c,[x,y,z]=n;
+ return [[c+x*x*C, x*y*C-z*s, x*z*C+y*s],[y*x*C+z*s, c+y*y*C, y*z*C-x*s],[z*x*C-y*s, z*y*C+x*s, c+z*z*C]];}
+// 立方晶の24個の回転対称操作
+const SYM=(()=>{const P=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]],out=[];
+ for(const p of P)for(let sg=0;sg<8;sg++){const S=[[0,0,0],[0,0,0],[0,0,0]];
+  for(let i=0;i<3;i++)S[i][p[i]]=(sg>>i&1)?-1:1;
+  const det=S[0][0]*(S[1][1]*S[2][2]-S[1][2]*S[2][1])-S[0][1]*(S[1][0]*S[2][2]-S[1][2]*S[2][0])+S[0][2]*(S[1][0]*S[2][1]-S[1][1]*S[2][0]);
+  if(det===1)out.push(S);}
+ out.sort((a,b)=>angleOf(a)-angleOf(b));return out;})();
+// 軸を基本三角形 h≥k≥l≥0 に並べ替え
+const canonAxis=v=>v.map(Math.abs).sort((a,b)=>b-a);
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a;}
+// 実数ベクトルを小さな整数の指数で近似
+function toIndices(v,maxN=12,tol=0.6){const m=Math.max(...v.map(Math.abs));if(!m)return {idx:[0,0,0],err:0};
+ let best=null;for(let s=1;s<=maxN;s++){const c=v.map(x=>Math.round(x/m*s));if(!c.some(x=>x))continue;
+  const err=Math.acos(clamp(dot(norm(c),norm(v)),-1,1))*R2D;
+  if(!best||err<best.err-1e-9)best={c,err};if(err<tol)break;}
+ const g=best.c.reduce((a,b)=>gcd(a,b));return {idx:best.c.map(x=>(x/(g||1))+0),err:best.err};}
+const fmtIdx=(a)=>a.map(x=>x<0?'<span class="bar">'+(-x)+'</span>':String(x)).join('');
+const fmtIdxPlain=(a)=>a.map(x=>x<0?'-'+(-x):String(x)).join(' ');
+// 方位差：Δg = gB·gA^T。24通りの S·Δg を返す
+function misorientations(gA,gB){const dg=mul(gB,tr(gA));
+ return SYM.map((S,i)=>{const M=mul(S,dg);return {i,M,angle:angleOf(M),axis:axisOf(M)};});}
+function disorientation(gA,gB){const L=misorientations(gA,gB);let b=L[0];for(const e of L)if(e.angle<b.angle-1e-9)b=e;
+ return {...b,canon:canonAxis(b.axis),dg:mul(gB,tr(gA)),list:L};}
+// CSL表（立方晶、Σ≤29）。角度は最小方位差、軸は基本三角形内
+const CSL=[[3,60.00,[1,1,1]],[5,36.87,[1,0,0]],[7,38.21,[1,1,1]],[9,38.94,[1,1,0]],[11,50.48,[1,1,0]],
+ [13,22.62,[1,0,0],'a'],[13,27.80,[1,1,1],'b'],[15,48.19,[2,1,0]],[17,28.07,[1,0,0],'a'],[17,61.93,[2,2,1],'b'],
+ [19,26.53,[1,1,0],'a'],[19,46.83,[1,1,1],'b'],[21,21.79,[1,1,1],'a'],[21,44.42,[2,1,1],'b'],[23,40.46,[3,1,1]],
+ [25,16.26,[1,0,0],'a'],[25,51.68,[3,3,1],'b'],[27,31.59,[1,1,0],'a'],[27,35.43,[2,1,0],'b'],[29,43.60,[1,0,0],'a'],[29,46.40,[2,2,1],'b']]
+ .map(([s,a,ax,t])=>({sigma:s,tag:t||'',angle:a,axis:ax,R:axisAngleToR(ax,a)}));
+// Δgと等価な全行列（両側の対称操作と入れ替え）
+function equivalents(dg){const out=[];for(const Si of SYM){const A=mul(Si,dg);for(const Sj of SYM){const E=mul(A,Sj);out.push(E,tr(E));}}return out;}
+function cslDeviations(dg){const E=equivalents(dg);
+ return CSL.map(c=>{const RT=tr(c.R);let m=180;for(const e of E){const a=angleOf(mul(e,RT));if(a<m)m=a;}
+  return {...c,dev:m,brandon:15/Math.sqrt(c.sigma),palumbo:15*Math.pow(c.sigma,-5/6)};});}
+// 回転行列の有理数性からΣを求める
+function sigmaOfR(R,maxM=400,tol=2e-4){for(let m=1;m<=maxM;m++){let ok=true;
+  for(const r of R)for(const x of r){if(Math.abs(m*x-Math.round(m*x))>tol*m){ok=false;break;}}
+  if(ok){let s=m;while(s%2===0)s/=2;return s;}}return null;}
+// 立体投影（北半球）。z<0は反転
+function stereo(v){let [x,y,z]=norm(v);if(z<-1e-9){x=-x;y=-y;z=-z;}return [x/(1+z),y/(1+z)];}
+// IPF：結晶方向を [001]-[101]-[111] 三角形へ
+function ipfReduce(v){const a=v.map(Math.abs).sort((p,q)=>q-p);return [a[1],a[2],a[0]];} // x≥y≥0, z最大
+function ipfColor(v){const [x,y,z]=norm(ipfReduce(v));
+ // 三角形の頂点 001(赤), 101(緑), 111(青) の重心座標
+ const r=z-x,g=x-y,b=y*Math.sqrt(3);const m=Math.max(r,g,b);
+ return [r,g,b].map(c=>Math.round(255*Math.pow(clamp(c/m,0,1),0.5)));}
+
+const $=id=>document.getElementById(id);
+const col=n=>{const p=document.createElement('span');p.style.color=`var(${n})`;document.body.appendChild(p);const c=getComputedStyle(p).color;p.remove();return c;};
+let A=[20,30,10],B=[70,45,30],view={az:-58,el:20},daxis=norm([1,2,3]);
+const mat=M=>M.map(r=>'<tr>'+r.map(x=>`<td>${(Math.abs(x)<5e-4?0:x).toFixed(3)}</td>`).join('')+'</tr>').join('');
+const desc=(S,html)=>{const a=angleOf(S);if(a<0.1)return '恒等';const t=toIndices(axisOf(S),3,0.5);return `${Math.round(a)}°[${html?fmtIdx(t.idx):fmtIdxPlain(t.idx)}]`;};
+function fill(){for(let i=0;i<3;i++){$('a'+i).value=A[i];$('b'+i).value=B[i];}}
+for(let i=0;i<3;i++){$('a'+i).addEventListener('input',e=>{A[i]=+e.target.value||0;draw()});$('b'+i).addEventListener('input',e=>{B[i]=+e.target.value||0;draw()});}
+$('sig').innerHTML=CSL.map((c,i)=>`<option value="${i}">Σ${c.sigma}${c.tag}　${c.angle.toFixed(2)}°[${c.axis.join('')}]</option>`).join('');
+$('dev').addEventListener('input',()=>{$('devv').textContent=(+$('dev').value).toFixed(1)+'°'});
+const r1=x=>Math.round(x*10)/10;
+$('make').addEventListener('click',()=>{const c=CSL[+$('sig').value];const gA=eulerToG(...A);
+ const gB=mul(axisAngleToR(daxis,+$('dev').value),mul(c.R,gA));B=gToEuler(gB).map(r1);fill();draw();});
+$('dax').addEventListener('click',()=>{daxis=norm([Math.random()-.5,Math.random()-.5,Math.random()-.5]);showDax();$('make').click();});
+const showDax=()=>{$('daxv').textContent=`ずれの回転軸（結晶A基準）[${daxis.map(x=>x.toFixed(2)).join(', ')}]。オイラー角は0.1°に丸めるため、ずれ0°でも0.1°程度の誤差が出る。`;};
+$('rand').addEventListener('click',()=>{const r=()=>[Math.random()*360,Math.acos(2*Math.random()-1)*R2D,Math.random()*360].map(r1);A=r();B=r();fill();draw();});
+$('swap').addEventListener('click',()=>{[A,B]=[B,A];fill();draw();});
+function fit(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return [c,r.width,r.height];}
+function proj(p){const a=view.az*D2R,e=view.el*D2R;const x1=Math.cos(a)*p[0]-Math.sin(a)*p[1],y1=Math.sin(a)*p[0]+Math.cos(a)*p[1];return [x1,Math.cos(e)*y1-Math.sin(e)*p[2],Math.sin(e)*y1+Math.cos(e)*p[2]];}
+function cube(c,g,cx,cy,S,color,label){const gt=tr(g),faces=[];
+ for(let ax=0;ax<3;ax++)for(const sg of [-1,1]){const u=(ax+1)%3,v=(ax+2)%3;const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const q=[0,0,0];q[ax]=sg;q[u]=a;q[v]=b;return proj(mv(gt,q));});
+  const n=[0,0,0];n[ax]=sg;faces.push({pts,d:pts.reduce((s,p)=>s+p[1],0)/4,front:proj(mv(gt,n))[1]<0});}
+ faces.sort((a,b)=>b.d-a.d);for(const f of faces){c.beginPath();f.pts.forEach((p,i)=>i?c.lineTo(cx+p[0]*S,cy-p[2]*S):c.moveTo(cx+p[0]*S,cy-p[2]*S));c.closePath();c.globalAlpha=f.front?.22:.06;c.fillStyle=color;c.fill();c.globalAlpha=1;c.strokeStyle=color;c.lineWidth=f.front?1.8:.7;c.stroke();}
+ const ax=[col('--r'),col('--g'),col('--b')];['100','010','001'].forEach((l,i)=>{const v=[0,0,0];v[i]=1.5;const p=proj(mv(gt,v));c.strokeStyle=ax[i];c.lineWidth=2;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+p[0]*S,cy-p[2]*S);c.stroke();});
+ c.fillStyle=color;c.font='700 16px "BIZ UDPGothic",sans-serif';c.textAlign='center';c.fillText(label,cx,cy+S*2.1);}
+function drawCubes(){const [c,W,H]=fit($('cube'));c.clearRect(0,0,W,H);const S=Math.min(W/6.4,H/5.4);
+ cube(c,eulerToG(...A),W*0.27,H*0.46,S,col('--b'),'結晶A');cube(c,eulerToG(...B),W*0.73,H*0.46,S,col('--r'),'結晶B');
+ c.fillStyle=col('--mute');c.font='13px "BIZ UDPGothic",sans-serif';c.textAlign='left';c.fillText('赤 [100]・緑 [010]・青 [001]',12,20);}
+function draw(){const gA=eulerToG(...A),gB=eulerToG(...B),d=disorientation(gA,gB);
+ $('bars').innerHTML=d.list.map(e=>`<div class="br${e===d.list.find(x=>x.angle===d.angle)?' min':''}"><span>${e.i+1}</span><span class="tk" title="S=${desc(SYM[e.i])}"><i style="width:${(e.angle/180*100).toFixed(1)}%"></i></span><span>${e.angle.toFixed(2)}°</span></div>`).join('');
+ $('ang').textContent=d.angle.toFixed(2)+'°';
+ const ci=toIndices(d.canon,12,0.5);$('axis').innerHTML=`軸 [${d.canon.map(x=>x.toFixed(3)).join(', ')}]`+(ci.err<0.5&&Math.max(...ci.idx)<=6?`　≈ [${fmtIdx(ci.idx)}]`:'');
+ const dv=cslDeviations(d.dg).sort((a,b)=>a.dev/a.brandon-b.dev/b.brandon);const n=dv[0];
+ const low=d.angle<15;
+ $('near').innerHTML=low?'小角度粒界（Σ1、θ &lt; 15°）':`最も近いCSL：Σ${n.sigma}${n.tag}（${n.angle.toFixed(2)}°[${n.axis.join('')}]）からのずれ ${n.dev.toFixed(2)}°`;
+ const mx=Math.max(n.brandon*1.6,n.dev*1.1,1),P=x=>Math.min(100,x/mx*100);
+ $('gauge').style.display=low?'none':'block';
+ $('gauge').innerHTML=low?'':`<div class="mk" style="left:${P(n.palumbo)}%;background:var(--b)"><span style="color:var(--b)">Palumbo–Aust ${n.palumbo.toFixed(2)}°</span></div><div class="mk" style="left:${P(n.brandon)}%;background:var(--r)"><span style="color:var(--r);top:-30px">Brandon ${n.brandon.toFixed(2)}°</span></div><div class="pt" style="left:${P(n.dev)}%"></div>`;
+ const v=(ok)=>ok?'<span class="yes">該当</span>':'<span class="no">該当せず</span>';
+ $('verd').innerHTML=low?'<span>CSL判定の対象外（小角度粒界）</span>':`<span>Brandon基準：${v(n.dev<=n.brandon)}</span><span>Palumbo–Aust基準：${v(n.dev<=n.palumbo)}</span>`;
+ $('gA').innerHTML=mat(gA);$('gB').innerHTML=mat(gB);$('dg').innerHTML=mat(d.dg);$('raw').textContent=angleOf(d.dg).toFixed(2)+'°';
+ $('best').innerHTML=mat(d.M);$('bestS').innerHTML=`対称回転操作 No.${d.i+1}：S ＝ ${desc(SYM[d.i],true)}`;
+ const all=cslDeviations(d.dg);
+ $('cslT').innerHTML='<tr><th>Σ</th><th>回転角・軸</th><th>ずれ Δθ</th><th>Brandon上限</th><th>判定</th><th>Palumbo–Aust上限</th><th>判定</th></tr>'+all.map(c=>`<tr class="${!low&&c.dev<=c.brandon?'hit':''}"><td>Σ${c.sigma}${c.tag}</td><td>${c.angle.toFixed(2)}° [${c.axis.join('')}]</td><td>${c.dev.toFixed(2)}°</td><td>${c.brandon.toFixed(2)}°</td><td>${c.dev<=c.brandon?'○':'–'}</td><td>${c.palumbo.toFixed(2)}°</td><td>${c.dev<=c.palumbo?'○':'–'}</td></tr>`).join('');
+ drawCubes();}
+let drag=null;const cv=$('cube');
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,view.az,view.el];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;view.az=drag[2]+(e.clientX-drag[0])*.5;view.el=clamp(drag[3]+(e.clientY-drag[1])*.4,-85,85);drawCubes();});
+cv.addEventListener('pointerup',()=>{drag=null});
+const ro=new ResizeObserver(()=>drawCubes());ro.observe($('cubeBox'));
+new MutationObserver(()=>draw()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+$('devv').textContent='0.0°';showDax();fill();
+// 開始状態：Σ3 から 2° ずらした組
+$('sig').value='0';$('dev').value='2';$('devv').textContent='2.0°';$('make').click();
+if(document.fonts)document.fonts.ready.then(drawCubes);
+}
+</script>
+</body>
+</html>
