@@ -193,21 +193,21 @@ cslgb:
   en: CSL boundary
   kind: A
   group: kind
-  def: >-
-    対応方位関係（Σ値の小さい関係、ふつうは Σ ≤ 29）に近い方位差をもつ粒界。理想の方位からのずれの許容は Brandon 基準などで決める。
-    一般に、ランダム粒界より腐食や析出、偏析が起こりにくいとされる。ただし Σ だけでは性質が決まらないことは3章で扱う。
-  sec: [19, 20, 44, 48]
-  rel: [randomgb, sigma, brandon, palumbo]
+  def: 対応方位関係（Σ値の小さい関係、ふつうは Σ ≤ 29）に近い方位差をもつ粒界。理想の方位からのずれの許容は Brandon 基準などで決める。 一般に、ランダム粒界より腐食や析出、偏析が起こりにくいとされる。ただし Σ だけでは性質が決まらないことは3章で扱う。
+  sec:
+    structure: [19, 20, 44, 48]
+    gbe: [7, 11, 12]
+  rel: [randomgb, sigma, brandon, palumbo, cslfreq, special]
 randomgb:
   name: ランダム粒界
   aliases: [ランダム粒界, 一般粒界]
   en: random boundary
   kind: A
   group: kind
-  def: >-
-    対応粒界にあたらない大角度粒界。エネルギーが高く、粒界腐食、析出、偏析、粒界割れが起こりやすい。
-    材料全体の劣化は、ランダム粒界がどのようにつながっているかで決まる（パーコレーション）。
-  sec: [19, 28, 48, 49]
+  def: 対応粒界にあたらない大角度粒界。エネルギーが高く、粒界腐食、析出、偏析、粒界割れが起こりやすい。 材料全体の劣化は、ランダム粒界がどのようにつながっているかで決まる（パーコレーション）。
+  sec:
+    structure: [19, 28, 48, 49]
+    gbe: [5, 12, 18]
   rel: [cslgb, percol, hagb, igc]
 palumbo:
   name: Palumbo–Aust 基準
@@ -278,23 +278,23 @@ gbcd:
   en: grain boundary character distribution
   kind: A
   group: kind
-  def: >-
-    多結晶体の中にどんな粒界性格の粒界がどれだけあるかの分布。ふつうは Σ ごとの割合（長さ分率など）で表すが、5つのパラメータで表した分布も測られるようになった。
-    粒界性格分布を制御して劣化を抑えるのが粒界工学（→「粒界工学」の回）。
-  sec: [26, 61, 62]
+  def: 多結晶体の中にどんな粒界性格の粒界がどれだけあるかの分布。ふつうは Σ ごとの割合（長さ分率など）で表すが、5つのパラメータで表した分布も測られるようになった。 粒界性格分布を制御して劣化を抑えるのが粒界工学（→「粒界工学」の回）。
+  sec:
+    structure: [26, 61, 62]
+    gbe: [6, 12]
   rel: [ryukaiseikaku, gbeng, fivep]
 percol:
   name: パーコレーション
-  aliases: [パーコレーション, 浸透確率]
+  aliases: [パーコレーション]
   en: percolation
   kind: A
   group: kind
-  def: >-
-    網目の一部がつながって、端から端まで通じる経路ができるかどうかを扱う考え方。粒界では、腐食されやすいランダム粒界が試料を貫いてつながるかが問題になる。
-    分断に必要な対応粒界の割合（閾値）は、2次元の実測で約 70%、3次元の理論計算で約 80% とされる。「粒界工学」の回で T4 を使って扱う。
-  sec: [28, 49, 62]
-  rel: [randomgb, gbeng, topology, fractal]
-  refs: [michiuchi2006, frary2005]
+  def: 網目の一部がつながって、端から端まで通じる経路ができるかどうかを扱う考え方（浸透理論）。粒界では、腐食されやすいランダム粒界が試料を貫いてつながるかが問題になる。 つながりの程度は浸透確率や貫通確率で、つながらなくなる境目は浸透閾値で表す。どちらも定義が論文によって違うので、比べるときは定義を確認する。
+  sec:
+    structure: [28, 49, 62]
+    gbe: [18]
+  rel: [randomgb, gbeng, topology, fractal, percprob, spanning, threshold, mrbc]
+  refs: [michiuchi2006, frary2005, tokita2017]
   tools: [T4]
 atomsim:
   name: 原子シミュレーション
@@ -640,10 +640,11 @@ haz:
   en: heat-affected zone
   kind: B
   group: degr
-  def: >-
-    溶接で溶けはしなかったが、熱で組織や性質が変わった母材の部分。ステンレス鋼では鋭敏化温度域を通過して粒界腐食（ウェルドディケイ）が起こりうる。「異材接合」の回で扱う。
-  sec: [42]
-  rel: [sensit, ttt]
+  def: 溶接で溶けはしなかったが、熱で組織や性質が変わった母材の部分。ステンレス鋼では鋭敏化温度域を通過して粒界腐食（ウェルドディケイ）が起こりうる。「異材接合」の回で扱う。
+  sec:
+    structure: [42]
+    gbe: [14]
+  rel: [sensit, ttt, welddecay]
 
 # ---------------------------------------------------------------- 粒成長
 gbmig:
@@ -711,11 +712,11 @@ abnormal:
   en: abnormal grain growth
   kind: A
   group: prop
-  def: >-
-    一部の粒だけが急に大きくなり、粒径分布が二山になる粒成長。二次再結晶とも呼ぶ。粒界の移動度や粒界エネルギーの違い、ピン止め粒子の溶解などがきっかけになる。
-    粒界性格分布との関係は「粒界工学」の回で扱う。
-  sec: [47]
-  rel: [secrex, normalgg, zener, mobility]
+  def: 一部の粒だけが急に大きくなり、粒径分布が二山になる粒成長。二次再結晶とも呼ぶ。粒界の移動度や粒界エネルギーの違い、ピン止め粒子の溶解などがきっかけになる。 粒界性格分布との関係は「粒界工学」の回で扱う。
+  sec:
+    structure: [47]
+    gbe: [33]
+  rel: [secrex, normalgg, zener, mobility, sigbg]
 gsd:
   name: 粒径分布
   en: grain size distribution
@@ -845,10 +846,407 @@ sfe:
 fractal:
   name: フラクタル次元
   en: fractal dimension
-  kind: B
+  kind: {structure: B, gbe: A}
   group: kind
-  def: >-
-    図形の複雑さを、拡大しても似た形がくり返す度合いとして表す非整数の次元。ランダム粒界ネットワークのつながり方の評価に使われる。「粒界工学」の回で T4 を使って扱う。
-  sec: [62]
-  rel: [percol, gbeng]
+  def: 図形の複雑さを、拡大しても似た形がくり返す度合いとして表す非整数の次元。ランダム粒界の網目では、最大クラスターをボックスカウント法で求める。 Kobayashi ら（2016）の SUS316L では 1.07〜1.67 で、対応粒界頻度が高いほど小さく、閾値（対応粒界 65%）では約 1.10。対応粒界頻度が同じでも、粒径のばらつきが大きいと大きくなる。
+  sec:
+    structure: [62]
+    gbe: [20, 25]
+  rel: [percol, gbeng, boxcount, mrbc]
   tools: [T4]
+  refs: [kobayashi2016]
+
+# ---- 「粒界工学」の回（gbe）で加えた語
+gbdesign:
+  name: 粒界設計と制御
+  aliases: [粒界設計と制御, 粒界設計]
+  en: grain boundary design and control
+  kind: A
+  group: gbe
+  def: >-
+    渡邊（1984）が提案した、粒界性格分布を制御して多結晶体全体の性質を変えるという考え方で、粒界工学の源流である。
+    き裂は破壊しにくい粒界に出会うと進めなくなるので、粒界の種類の「並び方」が破壊の進み方を決める。当初の対象は黄銅の粒界破壊だった。
+    1990年代に Palumbo・Aust らが耐粒界腐食に応用し、「粒界工学」と呼ばれるようになった。
+  sec: {gbe: [6]}
+  rel: [gbeng, gbcd, igf]
+  refs: [watanabe1984, watanabe2011]
+special:
+  name: 特殊粒界
+  aliases: [特殊粒界]
+  en: special boundary
+  kind: A
+  group: gbe
+  def: >-
+    Palumbo・Aust らが粒界工学で使った、Brandon 基準で判定した Σ ≤ 29 の対応粒界。ランダム粒界より劣化しにくい粒界という意味で「特殊」と呼ぶ。
+    ただし、低Σ粒界のすべてが特殊な性質を示すわけではない（第2回の CSL モデルの限界）。
+  sec: {gbe: [8]}
+  rel: [cslgb, brandon, gbeng]
+  refs: [palumbo1998jom]
+tmp:
+  name: 加工熱処理
+  aliases: [加工熱処理, TMP]
+  en: thermomechanical processing (TMP)
+  kind: A
+  group: gbe
+  def: >-
+    加工と熱処理を組み合わせて組織を制御する処理。粒界工学では、加工でひずみを入れたあとの焼鈍で、焼鈍双晶をともなう粒界移動を起こして対応粒界を増やす。
+    ひずみ再結晶法とひずみ焼なまし法に大きく分けられる。
+  sec: {gbe: [9]}
+  rel: [straincryst, strainann, gbeng]
+  refs: [randle2004]
+straincryst:
+  name: ひずみ再結晶法
+  en: strain recrystallization
+  kind: A
+  group: gbe
+  def: >-
+    中程度の冷間加工（20〜30%）と、高温で短時間の焼鈍（0.6〜0.8 Tm、数分）を数回くり返す粒界工学の加工熱処理。粒径を小さく保ちやすい。
+    Randle は、焼鈍中に起きているのは再結晶の核生成ではなく回復とひずみ誘起粒界移動であり、ひずみ焼なまし法としくみは別ではないと整理している。
+  sec: {gbe: [9]}
+  rel: [tmp, strainann, sibm]
+  refs: [randle2004]
+strainann:
+  name: ひずみ焼なまし法
+  aliases: [ひずみ焼なまし法, ひずみ焼鈍法]
+  en: strain annealing
+  kind: A
+  group: gbe
+  def: >-
+    小さな予ひずみ（6% 以下）と、比較的低温で長時間の焼鈍による粒界工学の加工熱処理。1回で済む例もある。粒径は大きくなりやすい。
+    粉川らの twin-related GBE（304 ステンレス鋼で予ひずみ 3%、1220 K・72 h の焼鈍）はこの例。
+  sec: {gbe: [9]}
+  rel: [tmp, straincryst, twinrelgbe, prestrain]
+  refs: [randle2004]
+twinrelgbe:
+  name: twin-related GBE
+  en: twin-related grain boundary engineering
+  kind: A
+  group: gbe
+  def: >-
+    低積層欠陥エネルギーで焼鈍双晶ができやすいオーステナイト系ステンレス鋼に、室温で小さな予ひずみを与えてから焼鈍し、焼鈍双晶によって対応粒界を増やす粒界工学。
+    粉川らは 304 ステンレス鋼で、予ひずみ 3% と 1220 K・72 h の焼鈍で対応粒界頻度 86% を得た。
+  sec: {gbe: [9, 11]}
+  rel: [strainann, anntwin, cslfreq, gbeng]
+  refs: [shimada2002, kokawa2022]
+prestrain:
+  name: 予ひずみ
+  en: pre-strain
+  kind: A
+  group: gbe
+  def: >-
+    焼鈍の前に与える小さな塑性ひずみ。ひずみ焼なまし法では、予ひずみが大きすぎると再結晶が起こり、小さすぎると粒界が動かない。304 ステンレス鋼では約3%が最適だった。
+    表面粒界工学では、レーザピーニングで表面だけに予ひずみを入れる。
+  sec: {gbe: [11, 31]}
+  rel: [strainann, gos, laserpeen]
+cslfreq:
+  name: 対応粒界頻度
+  en: CSL boundary frequency
+  kind: A
+  group: gbe
+  def: >-
+    粒界のうち対応粒界が占める割合。粉川研では、全粒界の長さに対する対応粒界の長さの比で表す。通常の 304 ステンレス鋼では約60%。
+    長さ分率と数分率は一致しない（細長い双晶は長さでは多く、短い Σ9・Σ27 は本数では多い）ので、論文の値がどちらかを確認する。
+  sec: {gbe: [11, 16, 28]}
+  rel: [cslgb, gbcd, special]
+sibm:
+  name: ひずみ誘起粒界移動（SIBM）
+  aliases: [ひずみ誘起粒界移動, SIBM]
+  en: strain-induced boundary migration
+  kind: C
+  group: gbe
+  def: >-
+    一次再結晶の核生成のしくみの一つ。ひずみに差のある粒界が、ひずみの少ない側からひずみの多い側へ張り出す（バルジング）ように移動する。
+    この回で扱う「ひずみ誘起の異常粒成長」は、結晶粒クラスターが組織全体の規模で成長する現象で、表したいスケールが異なる。
+  sec: {gbe: [9]}
+  rel: [primrex, sigbg, straincryst]
+primrex:
+  name: 一次再結晶
+  en: primary recrystallization
+  kind: C
+  group: gbe
+  def: >-
+    加工でひずみのたまった組織の中に、ひずみのない新しい結晶粒が核生成して成長し、置き換わる現象。
+    粒界工学では、予ひずみが大きすぎると一次再結晶が起こり、対応粒界が増えにくい。
+  sec: {gbe: [32]}
+  rel: [secrex, recovery, sibm, prestrain]
+recovery:
+  name: 回復
+  en: recovery
+  kind: C
+  group: gbe
+  def: >-
+    加工した金属を加熱したとき、再結晶の前に、転位の消滅や再配列によってひずみが減る過程。結晶粒は置き換わらない。
+  sec: {gbe: [9]}
+  rel: [primrex, polygon]
+anntwin:
+  name: 焼鈍双晶
+  en: annealing twin
+  kind: A
+  group: gbe
+  def: >-
+    焼鈍（再結晶や粒成長）の際に、移動する粒界から生じる双晶。FCC の低積層欠陥エネルギーの材料（オーステナイト系ステンレス鋼など）でできやすく、母相とは Σ3 の関係にある。
+    粒界工学では、焼鈍双晶をともなう粒界移動と双晶どうしの反応で対応粒界が増え、ランダム粒界の網目が切れる。
+  sec: {gbe: [9, 11, 23]}
+  rel: [twin, sfe, multitwin, variant, twinrelgbe]
+  refs: [randle2004]
+sigprod:
+  name: Σ積の規則
+  en: Σ-product rule
+  kind: A
+  group: gbe
+  def: >-
+    三重点で会う2本の対応粒界が ΣA と ΣB のとき、3本目の Σ は積 Σ(A×B) か商 Σ(A/B) になるという規則。Σ3 と Σ3 なら Σ9、Σ3 と Σ9 なら Σ27 か Σ3 になる。
+    2本が特殊粒界なら3本目も特殊粒界になりやすいので、三重点分布では J3 が増えやすい。
+  sec: {gbe: [10, 21]}
+  rel: [triple, sigma, s3regen, tjd]
+  refs: [randle2004]
+s3regen:
+  name: Σ3 再生モデル
+  en: Σ3 regeneration model
+  kind: A
+  group: gbe
+  def: >-
+    Randle が提案した、粒界工学で Σ3 が増え続けるしくみのモデル。移動しやすい Σ9 が Σ3 と出会うと、Σ27 ではなく Σ3 が生じる（Σ3ⁿ ＋ Σ3ⁿ⁺¹ → Σ3）。
+    こうして動きやすい非整合の Σ3 が組織に補給され、粒界の移動と双晶形成が続く。
+  sec: {gbe: [10]}
+  rel: [sigprod, multitwin, anntwin]
+  refs: [randle2004]
+multitwin:
+  name: 多重双晶
+  en: multiple twinning
+  kind: A
+  group: gbe
+  def: >-
+    双晶の中にさらに双晶ができること。方位が Σ3 → Σ9 → Σ27 … と離れていき、立方晶のどんな方位差も Σ3ⁿ（n ≤ 9）で表せる。
+    Σ3 の割合には上限があり、すべての三重点が「Σ3 2本と、Σ9 か小角度粒界1本」なら、Σ3 の数分率は 2/3 になる（twin-limited microstructure）。
+  sec: {gbe: [28]}
+  rel: [anntwin, sigprod, variant]
+  refs: [randle2004]
+variant:
+  name: 双晶バリアント
+  aliases: [双晶バリアント, バリアント]
+  en: twin variant
+  kind: A
+  group: gbe
+  def: >-
+    1つの粒からできうる双晶の方位の種類。FCC の焼鈍双晶は4つの {111} 面のどれかを双晶面とするので、4通りある。
+    双晶の方位 $X$ は、母相の方位行列 $g$ に双晶の方位差の行列 $M_T$ を掛けて $X = M_T g$ で求める。どのバリアントも母相とは Σ3 だが、隣の粒との方位差はバリアントごとに違う。
+    三重点の粒界エネルギーの合計を下げるバリアントが選ばれている可能性があるが、統計的な検証はこれから。
+  sec: {gbe: [27, 30]}
+  rel: [anntwin, misori, rotmat]
+  refs: [tokita2017]
+  tools: [T2]
+cluster:
+  name: 結晶粒クラスター
+  aliases: [結晶粒クラスター]
+  en: cluster of grains
+  kind: A
+  group: gbe
+  def: >-
+    焼鈍双晶でつながり、対応粒界を多く含む結晶粒の集まり。ひずみ焼なまし法の焼鈍中に、ひずみの少ないクラスターがひずみの残った粒を食べて大きく成長し（ひずみ誘起の異常粒成長）、やがて組織全体を覆う。
+    クラスターどうしの衝突部では焼鈍双晶ができ、ランダム粒界の網目が切れる。文献によって Twin-related domain（TRD）、grain cluster などと呼ばれる。
+  sec: {gbe: [17, 29]}
+  rel: [sigbg, trd, anntwin]
+  refs: [tokita2017]
+sigbg:
+  name: ひずみ誘起の異常粒成長
+  en: strain-induced abnormal grain growth
+  kind: A
+  group: gbe
+  def: >-
+    ひずみの少ない結晶粒クラスターが、ひずみの残った周りの粒を食べて大きく成長する異常粒成長。粒界工学の組織はこれで形成されるが、粒径が大きくなりやすい。
+    実用化には、この異常粒成長を制御して、ランダム粒界の分断と、用途に応じた粒径とを両立させる必要がある。
+    一次再結晶でのひずみ誘起粒界移動（SIBM）とは、表したいスケールが異なる。
+  sec: {gbe: [17, 33]}
+  rel: [abnormal, cluster, gos, sibm]
+  refs: [tokita2017]
+gos:
+  name: GOS
+  aliases: [GOS]
+  en: grain orientation spread
+  kind: A
+  group: gbe
+  def: >-
+    各結晶粒内の微小方位差の平均値。EBSD で求め、粒の中に残ったひずみの目安になる。304 ステンレス鋼の平均 GOS は、溶体化材で 0.29°、3% 圧延材で 0.78°。
+    冷間圧延材で GOS と圧下率の関係（ほぼ直線）を求めておけば、レーザピーニング材のひずみ分布を読み取れる。
+  sec: {gbe: [17, 31]}
+  rel: [ebsd, prestrain, sigbg]
+  refs: [tokita2017, tokita2020]
+trd:
+  name: Twin-related domain（TRD）
+  aliases: [Twin-related domain, TRD]
+  en: twin-related domain
+  kind: A
+  group: gbe
+  def: >-
+    Σ3 の関係でつながった結晶粒の集まり。1つの粒から双晶でつながる粒をたどった「系統樹」で表す。粒界工学材の TRD は、溶体化材よりはるかに大きい。
+    腐食は TRD の外周に沿って進み、内部へは Σ3ⁿ の粒界を伝って入り込むが、整合双晶2本が会う三重点や小角度粒界で止まる。TRD が大きいほど、腐食が入り込める外周の割合が小さい。
+  sec: {gbe: [17, 22, 30]}
+  rel: [cluster, anntwin, tjd]
+  refs: [barr2018]
+insitu:
+  name: 加熱中その場 EBSD
+  aliases: [加熱中その場 EBSD, その場 EBSD]
+  en: in-situ EBSD
+  kind: A
+  group: gbe
+  def: >-
+    SEM 内の加熱台で試料を加熱しながら、同じ場所の結晶方位を EBSD でくり返し測る方法。焼鈍中の結晶粒クラスターの成長や、衝突部での焼鈍双晶の形成を直接追える。
+  sec: {gbe: [29]}
+  rel: [ebsd, cluster]
+  refs: [tokita2017]
+percprob:
+  name: 浸透確率
+  en: percolation probability
+  kind: A
+  group: model
+  def: >-
+    ランダム粒界の網目がどれだけつながっているかを表す値。**定義が論文によって違う**ので、比べるときは定義を確認する。
+    （1）Tokita ら（2017）と T4：最大クラスターの長さ ÷ 全ランダム粒界の長さ（$P = L_{\max}/L_R$、0〜1 で網目が切れるほど小さい）。
+    （2）Kobayashi ら（2016）：最大クラスターに属する三重点（ランダム粒界を2本以上含むもの）の数 ÷ 全三重点の数。
+    （3）Schuh ら（2003）：クラスターの「質量」（つながった粒界の長さの合計を粒径で割ったもの）と大きさ。
+    浸透の理論の閾値は、貫通確率で定義されることが多い。
+  sec: {gbe: [16, 19]}
+  rel: [percol, spanning, mrbc, threshold]
+  refs: [tokita2017, kobayashi2016, schuh2003]
+  tools: [T4]
+spanning:
+  name: 貫通確率
+  en: spanning probability
+  kind: A
+  group: model
+  def: >-
+    同じ条件で作った試料のうち、ランダム粒界が上端から下端までつながる試料の割合（T4 の定義）。浸透の理論では、閾値をこちらで定義することが多い。閾値付近で急に立ち上がる。
+  sec: {gbe: [19, 20]}
+  rel: [percprob, threshold]
+  tools: [T4]
+threshold:
+  name: 浸透閾値
+  en: percolation threshold
+  kind: A
+  group: model
+  def: >-
+    ランダム粒界の網目が試料を貫いてつながらなくなる境目。対応粒界頻度で表すと、2次元の実測で約70%（316）と約65%（316L、三重点で定義）、3次元の理論計算で約80%。
+    粒界の性格を互いに無関係に決める T4 のモデルでは、ランダム粒界の割合 p ≈ 0.653（CSL 粒界が約35%）で、実測とずいぶん違う。
+    実際の粒界では、双晶が粒の中に直線的に並び、三重点では Σ積の規則がはたらくためである。
+  sec: {gbe: [18, 20]}
+  rel: [percol, percprob, spanning, sigprod]
+  refs: [michiuchi2006, kobayashi2016, frary2005]
+  tools: [T4]
+mrbc:
+  name: 最大クラスター
+  aliases: [最大クラスター, MRBC]
+  en: largest cluster / maximum random boundary connectivity (MRBC)
+  kind: A
+  group: model
+  def: >-
+    ランダム粒界の網目のうち、最も大きくつながった部分。Kobayashi らは MRBC（maximum random boundary connectivity）と呼ぶ。浸透確率やフラクタル次元は、最大クラスターを使って求める。
+  sec: {gbe: [19, 25]}
+  rel: [percprob, fractal, boxcount]
+  refs: [kobayashi2016]
+tjd:
+  name: 三重点分布
+  en: triple junction distribution
+  kind: A
+  group: model
+  def: >-
+    三重点を、そこに会う特殊粒界の本数で J0〜J3 に分けた割合（Schuh らの type 0〜3）。J2・J3 の三重点では、ランダム粒界の網目がそこで止まる。
+    Schuh らは、特殊粒界の割合より、三重点分布を使った指標 $t_2/(1-t_3)$ の方がランダム粒界のクラスターの大きさをよく表すことを示した。
+    Kobayashi らは逆に、三重点に会うランダム粒界の本数で R0〜R3 と呼ぶので注意する。
+  sec: {gbe: [21]}
+  rel: [triple, sigprod, percprob]
+  refs: [schuh2003, kobayashi2016]
+boxcount:
+  name: ボックスカウント法
+  en: box counting
+  kind: A
+  group: model
+  def: >-
+    図形を一辺 η の箱で覆い、図形を含む箱の数と η の関係（両対数の傾き）からフラクタル次元を求める方法。Kobayashi らは、最大クラスター（MRBC）のフラクタル次元をこの方法で求めた。T4 も同じ方法を使う。
+  sec: {gbe: [25]}
+  rel: [fractal, mrbc]
+  refs: [kobayashi2016]
+  tools: [T4]
+dlepr:
+  name: DL-EPR 試験
+  aliases: [DL-EPR]
+  en: double loop electrochemical potentiokinetic reactivation test
+  kind: A
+  group: degr
+  def: >-
+    二重ループ電気化学的再活性化法。鋭敏化の程度（DOS）を電気化学的に測る試験。
+    Rahimi らは、これに広い範囲の画像解析を組み合わせ、腐食される粒界の網目を最大クラスターの密集度で表した。
+  sec: {gbe: [24]}
+  rel: [sensit, mrbc]
+  refs: [rahimi2011]
+graindrop:
+  name: 結晶粒の脱落
+  aliases: [結晶粒の脱落, 脱落]
+  en: grain dropping
+  kind: A
+  group: degr
+  def: >-
+    粒界腐食が進んで、結晶粒が試料から外れる現象。腐食試験での質量減少の多くは脱落による。
+    腐食されない粒界でつながった部分が残っていれば脱落を抑えられるので、ランダム粒界が3次元で分断されていなくても、粒界工学の効果と矛盾しない。
+  sec: {gbe: [13, 26, 32]}
+  rel: [igc, trd, cluster]
+fsst:
+  name: 硫酸・硫酸第二鉄腐食試験
+  en: ferric sulfate–sulfuric acid test
+  kind: C
+  group: degr
+  def: >-
+    硫酸と硫酸第二鉄の沸騰水溶液に試料を浸し、質量減少から腐食速度を求める粒界腐食試験（JIS G 0572、ASTM A262 Practice B）。ステンレス鋼の鋭敏化の評価に使う。
+  sec: {gbe: [13, 32]}
+  rel: [igc, huey, sensit]
+welddecay:
+  name: ウェルドディケイ
+  en: weld decay
+  kind: B
+  group: degr
+  def: >-
+    オーステナイト系ステンレス鋼の溶接熱影響部が鋭敏化温度域を通って鋭敏化し、粒界腐食を受ける現象。粒界工学材では抑えられる。「異材接合」の回で扱う。
+  sec: {gbe: [14]}
+  rel: [haz, sensit, knifeline]
+  refs: [kokawa2007]
+knifeline:
+  name: ナイフラインアタック
+  en: knife-line attack
+  kind: B
+  group: degr
+  def: >-
+    安定化鋼（SUS321 など）の溶接部で、溶融境界のすぐ近くの狭い帯に沿って起こる粒界腐食。粒界工学で抑えられることが報告されている。「異材接合」の回で扱う。
+  sec: {gbe: [14]}
+  rel: [stabilized, welddecay]
+stabilized:
+  name: 安定化鋼
+  aliases: [安定化鋼, 安定化ステンレス鋼]
+  en: stabilized stainless steel
+  kind: C
+  group: degr
+  def: >-
+    Ti や Nb を添加して炭素を炭化物として固定し、Cr 炭化物の析出（鋭敏化）を起こりにくくしたステンレス鋼。SUS321（Ti 添加）、SUS347（Nb 添加）など。
+  sec: {gbe: [14]}
+  rel: [sensit, knifeline, m23c6]
+surfgbe:
+  name: 表面粒界工学
+  aliases: [表面粒界工学]
+  en: surface grain boundary engineering
+  kind: A
+  group: gbe
+  def: >-
+    継手や管の内面など、必要な部分の表面だけを粒界工学処理する方法。表面に予ひずみを入れて焼鈍する。レーザ表面溶融、ショットピーニング、超音波ピーニング、レーザピーニングが試みられている。
+    レーザピーニングで処理した 304 ステンレス鋼では、ひずみが入ったのは深さ約 200 µm までだが、処理された層は 2 mm 以上に達し、対応粒界頻度は 82% になった。
+  sec: {gbe: [31]}
+  rel: [gbeng, laserpeen, prestrain]
+  refs: [tokita2020]
+laserpeen:
+  name: レーザピーニング
+  en: laser peening
+  kind: A
+  group: gbe
+  def: >-
+    水中でパルスレーザを当て、その衝撃で材料の表面にひずみを入れる方法。複雑な形にも、局所的に量を変えてひずみを入れられる。表面粒界工学の予ひずみの導入に使う。
+  sec: {gbe: [31]}
+  rel: [surfgbe, prestrain, gos]
+  refs: [tokita2020]

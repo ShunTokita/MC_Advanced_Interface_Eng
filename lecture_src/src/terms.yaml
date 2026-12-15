@@ -20,6 +20,9 @@ groups:
   degr:
     name: 析出・腐食・劣化
     color: '#4f6170'
+  gbe:
+    name: 粒界工学と組織制御
+    color: '#0f8fa8'
 terms:
   ryukaiseikaku:
     name: 粒界性格
@@ -150,22 +153,15 @@ terms:
     - ryukaimen
   twin:
     name: 双晶
-    aliases:
-    - 双晶境界
-    - 焼鈍双晶
-    - 双晶
+    aliases: [双晶境界, 双晶]
     en: twin
     kind: A
     group: kind
     def: 2つの結晶が特定の結晶面を鏡として対称な関係にある状態。FCC では {111} 面が鏡になり、[111] 軸まわりの 60° の回転で表される（Σ3）。 {111} を境界面とする整合双晶界面はエネルギーがきわめて低く、き裂や腐食が進みにくい。「双結晶」とは別の言葉なので注意。
     sec:
-    - 3
-    - 24
-    rel:
-    - csl
-    - bicrystal
-    - ryukaimen
-    - cohtwin
+      structure: [3, 24]
+      gbe: [10, 27, 28]
+    rel: [csl, bicrystal, ryukaimen, cohtwin, anntwin]
   csl:
     name: CSL（対応格子）
     aliases:
@@ -581,13 +577,9 @@ terms:
     group: prop
     def: 3つの結晶粒が出会う線（断面では点）。3本の粒界の張力の釣り合いから、粒界エネルギーの比を求められる（Herring の釣り合い）。 粒界のネットワークがどうつながるかを考えるときの単位にもなる。
     sec:
-    - 3
-    - 31
-    - 49
-    rel:
-    - gbenergy
-    - topology
-    - igc
+      structure: [3, 31, 49]
+      gbe: [21]
+    rel: [gbenergy, topology, igc, tjd, sigprod]
   igc:
     name: 粒界腐食
     en: intergranular corrosion
@@ -623,18 +615,11 @@ terms:
   gbeng:
     name: 粒界工学
     en: grain boundary engineering
-    kind: B
-    group: kind
-    def: 加工と熱処理で粒界性格の分布（特に対応粒界の割合と、ランダム粒界のつながり方）を制御し、粒界腐食や粒界割れなどを抑える考え方と技術。 渡邊（1984）の「粒界設計と制御」に始まる。「粒界工学」の回で詳しく扱う。
+    kind: {structure: B, gbe: A}
+    group: gbe
+    def: 加工と熱処理で粒界性格分布を制御し、粒界腐食や粒界割れなどの劣化を抑える考え方と技術。渡邊（1984）の「粒界設計と制御」を源流とし、1990年代に Palumbo・Aust らが耐粒界腐食に応用して広まった。 目的は対応粒界の割合を上げることそのものではなく、ランダム粒界の網目を切ることにある。FCC の低積層欠陥エネルギー材料では、焼鈍双晶をともなう粒界移動で対応粒界を増やす（twin-related GBE）。 Σ3 を増やすことは間接的な指標にすぎず、粉川研では低Σ粒界（Σ ≤ 29）をまとめて指標にしている。実用化の課題は、異常粒成長の制御による組織制御プロセスとしての安定性にある。
     sec:
-    - 5
-    - 48
-    - 50
-    - 62
-    rel:
-    - ryukaiseikaku
-    - gbcd
-    - percol
-    - ebsd
-    refs:
-    - watanabe2011
+      structure: [5, 48, 50, 62]
+      gbe: [5, 6, 8]
+    rel: [ryukaiseikaku, gbcd, percol, ebsd, gbdesign, tmp, twinrelgbe, special, surfgbe]
+    refs: [watanabe2011, palumbo1998jom, randle2004, kokawa2022]

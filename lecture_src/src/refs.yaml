@@ -139,3 +139,48 @@ porter2009:
   cite: "Porter et al. 2009"
   text: "D. A. Porter, K. E. Easterling, M. Y. Sherif, Phase Transformations in Metals and Alloys, 3rd ed., CRC Press (2009)."
   q: "Porter Easterling Sherif Phase Transformations in Metals and Alloys 3rd edition"
+# ---- 「粒界工学」の回
+watanabe1984:
+  cite: "Watanabe 1984"
+  text: "T. Watanabe, An approach to grain boundary design for strong and ductile polycrystals, Res Mechanica 11 (1984) 47."
+  q: "Watanabe 1984 An approach to grain boundary design for strong and ductile polycrystals Res Mechanica"
+palumbo1998jom:
+  cite: "Palumbo et al. 1998 (JOM)"
+  text: "G. Palumbo, E. M. Lehockey, P. Lin, Applications for grain boundary engineered materials, JOM 50(2) (1998) 40."
+  q: "Palumbo Lehockey Lin Applications for grain boundary engineered materials JOM 1998"
+randle2004:
+  cite: "Randle 2004"
+  text: "V. Randle, Twinning-related grain boundary engineering, Acta Mater. 52 (2004) 4067."
+  doi: "10.1016/j.actamat.2004.05.031"
+shimada2002:
+  cite: "Shimada et al. 2002"
+  text: "M. Shimada, H. Kokawa, Z. J. Wang, Y. S. Sato, I. Karibe, Optimization of grain boundary character distribution for intergranular corrosion resistant 304 stainless steel by twin-induced grain boundary engineering, Acta Mater. 50 (2002) 2331."
+  q: "Shimada Kokawa Optimization of grain boundary character distribution for intergranular corrosion resistant 304 stainless steel twin-induced grain boundary engineering"
+kokawa2007:
+  cite: "Kokawa et al. 2007"
+  text: "H. Kokawa, M. Shimada, M. Michiuchi, Z. J. Wang, Y. S. Sato, Arrest of weld-decay in 304 austenitic stainless steel by twin-induced grain boundary engineering, Acta Mater. 55 (2007) 5401."
+  q: "Kokawa Arrest of weld-decay in 304 austenitic stainless steel by twin-induced grain boundary engineering"
+schuh2003:
+  cite: "Schuh et al. 2003"
+  text: "C. A. Schuh, M. Kumar, W. E. King, Analysis of grain boundary networks and their evolution during grain boundary engineering, Acta Mater. 51 (2003) 687."
+  doi: "10.1016/S1359-6454(02)00447-0"
+barr2018:
+  cite: "Barr et al. 2018"
+  text: "C. M. Barr, S. Thomas, J. L. Hart, W. Harlow, E. Anber, M. L. Taheri, Tracking the evolution of intergranular corrosion through twin-related domains in grain boundary networks, npj Mater. Degrad. 2 (2018) 14."
+  doi: "10.1038/s41529-018-0032-7"
+bi2003:
+  cite: "Bi et al. 2003"
+  text: "H. Y. Bi, Z. J. Wang, M. Shimada, H. Kokawa, Electron microscopic observation of grain boundary in thermomechanical-processed SUS 304 stainless steel, Mater. Lett. 57 (2003) 2803."
+  doi: "10.1016/S0167-577X(02)01378-2"
+rahimi2011:
+  cite: "Rahimi et al. 2011"
+  text: "S. Rahimi, D. L. Engelberg, T. J. Marrow, A new approach for DL-EPR testing of thermo-mechanically processed austenitic stainless steel, Corros. Sci. 53 (2011) 4213."
+  doi: "10.1016/j.corsci.2011.08.033"
+kobayashi2016:
+  cite: "Kobayashi et al. 2016"
+  text: "S. Kobayashi, R. Kobayashi, T. Watanabe, Control of grain boundary connectivity based on fractal analysis for improvement of intergranular corrosion resistance in SUS316L austenitic stainless steel, Acta Mater. 102 (2016) 397."
+  doi: "10.1016/j.actamat.2015.08.075"
+tokita2020:
+  cite: "Tokita et al. 2020"
+  text: "S. Tokita, H. Kokawa, S. Kodama, Y. S. Sato, Y. Sano, Z. Li, K. Feng, Y. Wu, Suppression of intergranular corrosion by surface grain boundary engineering of 304 austenitic stainless steel using laser peening plus annealing, Mater. Today Commun. 25 (2020) 101572."
+  doi: "10.1016/j.mtcomm.2020.101572"
