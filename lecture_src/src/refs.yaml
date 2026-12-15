@@ -1,0 +1,141 @@
+# 文献。doi があれば https://doi.org/ へ、無ければ url、どちらも無ければ Google Scholar の検索へ
+watanabe2011:
+  cite: "Watanabe 2011"
+  text: "T. Watanabe, Grain boundary engineering: historical perspective and future prospects, J. Mater. Sci. 46 (2011) 4095."
+  doi: "10.1007/s10853-011-5393-z"
+rohrer2011:
+  cite: "Rohrer 2011"
+  text: "G. S. Rohrer, Grain boundary energy anisotropy: a review, J. Mater. Sci. 46 (2011) 5881."
+  doi: "10.1007/s10853-011-5677-3"
+read1950:
+  cite: "Read & Shockley 1950"
+  text: "W. T. Read, W. Shockley, Dislocation models of crystal grain boundaries, Phys. Rev. 78 (1950) 275."
+  doi: "10.1103/PhysRev.78.275"
+brandon1966:
+  cite: "Brandon 1966"
+  text: "D. G. Brandon, The structure of high-angle grain boundaries, Acta Metall. 14 (1966) 1479."
+  doi: "10.1016/0001-6160(66)90168-4"
+kronberg1949:
+  cite: "Kronberg & Wilson 1949"
+  text: "M. L. Kronberg, F. H. Wilson, Trans. AIME 185 (1949) 501."
+  q: "Kronberg Wilson 1949 secondary recrystallization copper"
+rosenhain1912:
+  cite: "Rosenhain & Ewen 1912"
+  text: "W. Rosenhain, D. Ewen, J. Inst. Met. (1912)（Watanabe 2011 の Table 1 による）"
+  q: "Rosenhain Ewen intercrystalline cohesion metals"
+hargreaves1929:
+  cite: "Hargreaves & Hill 1929"
+  text: "F. Hargreaves, R. J. Hill, J. Inst. Met. (1929)（Watanabe 2011 の Table 1 による）"
+  q: "Hargreaves Hill 1929 transition lattice grain boundary"
+smith1948:
+  cite: "Smith 1948"
+  text: "C. S. Smith, Grains, phases, and interfaces: an interpretation of microstructure, Trans. AIME (1948)（Watanabe 2011 の Table 1 による）"
+  q: "C. S. Smith 1948 Grains, phases, and interfaces an interpretation of microstructure"
+mclean1957:
+  cite: "McLean 1957"
+  text: "D. McLean, Grain Boundaries in Metals, Oxford University Press (1957)."
+  q: "McLean Grain Boundaries in Metals 1957"
+bollmann1970:
+  cite: "Bollmann 1970"
+  text: "W. Bollmann, Crystal Defects and Crystalline Interfaces, Springer (1970)."
+  doi: "10.1007/978-3-642-49173-3"
+venables1973:
+  cite: "Venables & Harland 1973"
+  text: "J. A. Venables, C. J. Harland, Electron back-scattering patterns—a new technique for obtaining crystallographic information in the scanning electron microscope, Philos. Mag. 27 (1973) 1193."
+  doi: "10.1080/14786437308225827"
+adams1993:
+  cite: "Adams, Wright & Kunze 1993"
+  text: "B. L. Adams, S. I. Wright, K. Kunze, Metall. Trans. A 24 (1993) 819."
+  q: "Adams Wright Kunze 1993 Orientation imaging Metallurgical Transactions A 24 819"
+ophus2019:
+  cite: "Ophus 2019"
+  text: "C. Ophus, Four-dimensional scanning transmission electron microscopy (4D-STEM): from scanning nanodiffraction to ptychography and beyond, Microsc. Microanal. 25 (2019) 563."
+  doi: "10.1017/S1431927619000497"
+randle2008:
+  cite: "Randle et al. 2008"
+  text: "V. Randle et al., Acta Mater. 56 (2008) 2363."
+  doi: "10.1016/j.actamat.2008.01.039"
+liu2018:
+  cite: "Liu et al. 2018"
+  text: "Liu et al., Three-dimensional study of twin boundaries in conventional and grain boundary-engineered 316L stainless steels, J. Mater. Res. 33 (2018) 1742."
+  doi: "10.1557/jmr.2018.133"
+miyamoto2018:
+  cite: "Miyamoto et al. 2018"
+  text: "G. Miyamoto, A. Goto, N. Takayama, T. Furuhara, Scripta Mater. 154 (2018) 168."
+  doi: "10.1016/j.scriptamat.2018.05.046"
+herbig2015:
+  cite: "Herbig et al. 2015"
+  text: "M. Herbig et al., Acta Mater. 83 (2015) 37."
+  doi: "10.1016/j.actamat.2014.09.041"
+suzuki2020:
+  cite: "鈴木 2020"
+  text: "鈴木清一, EBSD法の基礎と最近の進歩, スマートプロセス学会誌 9 (2020) 20."
+  q: "鈴木清一 EBSD法の基礎と最近の進歩 スマートプロセス学会誌"
+tokita2017:
+  cite: "Tokita et al. 2017"
+  text: "S. Tokita, H. Kokawa, Y. S. Sato, H. T. Fujii, In situ EBSD observation of grain boundary character distribution evolution during thermomechanical process used for grain boundary engineering of 304 austenitic stainless steel, Mater. Charact. 131 (2017) 31."
+  doi: "10.1016/j.matchar.2017.06.032"
+kokawa2022:
+  cite: "粉川 2022"
+  text: "粉川博之, 粒界工学とそのオーステナイト系ステンレス鋼溶接部への応用, 溶接学会誌 91(8) (2022) 567."
+  q: "粉川博之 粒界工学 オーステナイト系ステンレス鋼溶接部 溶接学会誌 2022"
+zhang2023:
+  cite: "Zhang et al. 2023"
+  text: "Zhang et al., A review on controlling grain boundary character distribution during twinning-related grain boundary engineering of face-centered cubic materials, Materials 16 (2023) 4562."
+  doi: "10.3390/ma16134562"
+olmsted2009:
+  cite: "Olmsted et al. 2009"
+  text: "D. L. Olmsted, S. M. Foiles, E. A. Holm, Survey of computed grain boundary properties in face-centered cubic metals: I. Grain boundary energy, Acta Mater. 57 (2009) 3694."
+  doi: "10.1016/j.actamat.2009.04.007"
+saylor2004:
+  cite: "Saylor et al. 2004"
+  text: "D. M. Saylor, B. S. El-Dasher, B. L. Adams, G. S. Rohrer, Measuring the five-parameter grain-boundary distribution from observations of planar sections, Metall. Mater. Trans. A 35 (2004) 1981."
+  doi: "10.1007/s11661-004-0147-z"
+michiuchi2006:
+  cite: "Michiuchi et al. 2006"
+  text: "M. Michiuchi, H. Kokawa, Z. J. Wang, Y. S. Sato, K. Sakai, Twin-induced grain boundary engineering for 316 austenitic stainless steel, Acta Mater. 54 (2006) 5179."
+  q: "Michiuchi Kokawa Twin-induced grain boundary engineering for 316 austenitic stainless steel"
+frary2005:
+  cite: "Frary & Schuh 2005"
+  text: "M. Frary, C. A. Schuh, Connectivity and percolation behaviour of grain boundary networks in three dimensions, Philos. Mag. 85 (2005) 1123."
+  q: "Frary Schuh Connectivity and percolation behaviour of grain boundary networks in three dimensions"
+palumbo1998:
+  cite: "Palumbo et al. 1998"
+  text: "G. Palumbo, K. T. Aust ほか, Scripta Mater. 38 (1998) 1685."
+  q: "Palumbo Aust 1998 Scripta Materialia 38 1685 special grain boundary criterion"
+ohashi2000:
+  cite: "大橋ほか 2000"
+  text: "大橋修・吉岡・新田・古田, 溶接学会論文集 18 (2000) 324（無酸素銅の拡散接合界面の界面エネルギー）."
+  q: "大橋 無酸素銅 拡散接合 界面エネルギー 溶接学会論文集 2000"
+mizouchi2004:
+  cite: "Mizouchi et al. 2004"
+  text: "M. Mizouchi, Y. Yamazaki, Y. Iijima, K. Arioka, Low temperature grain boundary diffusion of chromium in SUS316 and 316L stainless steels, Mater. Trans. 45 (2004) 2945."
+  q: "Mizouchi Yamazaki Iijima Arioka grain boundary diffusion chromium SUS316 Materials Transactions 2004"
+lewis1965:
+  cite: "Lewis & Hattersley 1965"
+  text: "M. H. Lewis, B. Hattersley, Precipitation of M23C6 in austenitic steels, Acta Metall. 13 (1965) 1159."
+  q: "Lewis Hattersley Precipitation of M23C6 in austenitic steels 1965"
+koul1983:
+  cite: "Koul & Gessinger 1983"
+  text: "A. K. Koul, G. H. Gessinger, On the mechanism of serrated grain boundary formation in Ni-based superalloys, Acta Metall. 31 (1983) 1061."
+  doi: "10.1016/0001-6160(83)90202-X"
+tang2018:
+  cite: "Tang et al. 2018"
+  text: "Y. T. Tang, A. J. Wilkinson, R. C. Reed, Grain boundary serration in nickel-based superalloy Inconel 600: generation and effects on mechanical behavior, Metall. Mater. Trans. A 49 (2018) 4324."
+  doi: "10.1007/s11661-018-4671-7"
+arai1970:
+  cite: "新井 1970"
+  text: "新井宏, 鉄と鋼 56 (1970) 44（オーステナイト系ステンレス鋼の鋭敏化の理論的検討、Fig. 13）."
+  q: "新井宏 鉄と鋼 1970 56 44 ステンレス鋼 鋭敏化"
+manohar1998:
+  cite: "Manohar et al. 1998"
+  text: "P. A. Manohar, M. Ferry, T. Chandra, Five decades of the Zener equation, ISIJ Int. 38 (1998) 913."
+  doi: "10.2355/isijinternational.38.913"
+zhou2023:
+  cite: "Zhou et al. 2023"
+  text: "X. Zhou et al., Nat. Commun. 14 (2023) 3535（Fe の Σ5 粒界の構造と組成、4D-STEM と APT）."
+  doi: "10.1038/s41467-023-39302-x"
+porter2009:
+  cite: "Porter et al. 2009"
+  text: "D. A. Porter, K. E. Easterling, M. Y. Sherif, Phase Transformations in Metals and Alloys, 3rd ed., CRC Press (2009)."
+  q: "Porter Easterling Sherif Phase Transformations in Metals and Alloys 3rd edition"

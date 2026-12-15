@@ -1,0 +1,640 @@
+groups:
+  kind:
+    name: 粒界の種類と性格
+    color: '#d2502a'
+  model:
+    name: 構造モデル・理論
+    color: '#2f6db5'
+  cryst:
+    name: 結晶学・方位の表し方
+    color: '#2b8a6e'
+  disl:
+    name: 転位
+    color: '#8a5cb8'
+  meas:
+    name: 観察・測定
+    color: '#b8860b'
+  prop:
+    name: 粒界の性質
+    color: '#c2477f'
+  degr:
+    name: 析出・腐食・劣化
+    color: '#4f6170'
+terms:
+  ryukaiseikaku:
+    name: 粒界性格
+    en: grain boundary character
+    kind: A
+    group: kind
+    def: 粒界の種類を決める幾何学的な特徴。隣り合う2つの結晶の方位関係（方位差）と、粒界面の向きで表され、 合わせて5つのパラメータになる。実際には、方位差だけから決まる Σ値で「対応粒界／ランダム粒界」に分けることが多い。 粒界エネルギー、拡散、偏析、析出、腐食などの性質は粒界性格で変わる（→ 2章）。
+    sec:
+    - 3
+    - 25
+    - 29
+    rel:
+    - hoikankei
+    - ryukaimen
+    - csl
+    - misori
+    - gbcd
+    - typeab
+    refs:
+    - watanabe2011
+  hoikankei:
+    name: 方位関係
+    en: orientation relationship
+    kind: A
+    group: cryst
+    def: 2つの結晶（または結晶と析出物）の結晶軸どうしが、互いにどのような向きの関係にあるか。 粒界では、隣り合う結晶粒の方位関係を方位差（回転軸と回転角）で表し、粒界面とあわせて粒界性格を決める。 析出物では、母相との特定の方位関係（たとえば立方晶どうしが平行な cube-on-cube）が、形や成長の向きを左右する（→ 2.4）。
+    sec:
+    - 7
+    - 16
+    - 39
+    rel:
+    - misori
+    - ryukaiseikaku
+    - symop
+  misori:
+    name: 方位差
+    aliases:
+    - 方位差
+    en: misorientation
+    kind: A
+    group: cryst
+    def: 隣り合う2つの結晶の方位の違いを、一方を他方に重ねる回転（回転軸と回転角）で表したもの。 結晶の対称性のために同じ方位差を表す回転が複数あり、ふつうはその中で回転角が最小のものを使う。
+    sec:
+    - 16
+    - 17
+    rel:
+    - hoikankei
+    - symop
+    - csl
+    tools:
+    - T2
+  ryukaimen:
+    name: 粒界面
+    en: grain boundary plane
+    kind: A
+    group: kind
+    def: 2つの結晶粒の境目の面。その向き（法線の方向）は、粒界性格を表す5つのパラメータのうち2つにあたる。 方位差が同じでも、粒界面の向きによって構造と性質が大きく変わる（たとえば Σ3 の整合双晶界面と非整合双晶界面）。 断面1枚の観察だけでは向きが決まらないので、ステレオロジーや 3D-EBSD で求める。
+    sec:
+    - 23
+    - 25
+    - 26
+    - 27
+    - 56
+    rel:
+    - ryukaiseikaku
+    - tilt
+    - twist
+    - twin
+    - ebsd3d
+  lagb:
+    name: 小角度粒界
+    en: low-angle grain boundary
+    kind: A
+    group: kind
+    def: 方位差がおおむね 10〜15° 以下の粒界。転位の列として表せ（転位モデル）、方位差が小さいほど粒界エネルギーが低い。 変形した結晶を焼なますと、転位が並び直して小角度粒界ができる（ポリゴニゼーション）。
+    sec:
+    - 6
+    - 21
+    - 30
+    rel:
+    - hagb
+    - dislmodel
+    - rs
+    - polygon
+  hagb:
+    name: 大角度粒界
+    en: high-angle grain boundary
+    kind: A
+    group: kind
+    def: 方位差がおおむね 15° を超える粒界。転位芯が重なり、個々の転位の列としては表せない。 構造は CSL（対応格子）モデルなどで考える。多結晶の粒界の大部分はこれにあたる。
+    sec:
+    - 6
+    - 19
+    rel:
+    - lagb
+    - csl
+    - core
+  tilt:
+    name: 傾角粒界
+    aliases:
+    - 対称傾角粒界
+    - 非対称傾角粒界
+    - 傾角粒界
+    en: tilt boundary
+    kind: A
+    group: kind
+    def: 回転軸が粒界面の中にある粒界。粒界面が両側の結晶で同じ指数の面になるものを対称傾角粒界、そうでないものを非対称傾角粒界という。 対称傾角の小角度粒界は、1種類の刃状転位が等間隔に並んだものになる。非対称傾角粒界では2種類の刃状転位が必要になる。
+    sec:
+    - 6
+    - 23
+    rel:
+    - twist
+    - edge
+    - lagb
+    - ryukaimen
+    refs:
+    - rohrer2011
+  twist:
+    name: ねじれ粒界
+    en: twist boundary
+    kind: A
+    group: kind
+    def: 回転軸が粒界面に垂直な粒界。小角度のねじれ粒界は、らせん転位の網目として表せる。
+    sec:
+    - 23
+    rel:
+    - tilt
+    - ryukaimen
+  twin:
+    name: 双晶
+    aliases:
+    - 双晶境界
+    - 焼鈍双晶
+    - 双晶
+    en: twin
+    kind: A
+    group: kind
+    def: 2つの結晶が特定の結晶面を鏡として対称な関係にある状態。FCC では {111} 面が鏡になり、[111] 軸まわりの 60° の回転で表される（Σ3）。 {111} を境界面とする整合双晶界面はエネルギーがきわめて低く、き裂や腐食が進みにくい。「双結晶」とは別の言葉なので注意。
+    sec:
+    - 3
+    - 24
+    rel:
+    - csl
+    - bicrystal
+    - ryukaimen
+    - cohtwin
+  csl:
+    name: CSL（対応格子）
+    aliases:
+    - CSLモデル
+    - 対応格子モデル
+    - CSL
+    - 対応格子
+    en: coincidence site lattice
+    kind: A
+    group: model
+    def: 2つの結晶格子を重ねたとき、両方の格子点が一致する点（対応格子点）がつくる格子。 CSL の単位胞の体積が、もとの結晶の単位胞の何倍かを Σ値と呼び、Σ が小さいほど一致する点が多い。 この考えは Friedel（1920）や Kronberg と Wilson（1949）にさかのぼり、Brandon（1966）が大角度粒界の構造の記述に用いた。 Σ ≤ 29 の粒界を対応粒界、それ以外をランダム粒界と呼ぶのが慣例である。
+    sec:
+    - 19
+    - 20
+    - 21
+    - 22
+    rel:
+    - coinsite
+    - unitcell
+    - brandon
+    - olattice
+    - secrex
+    - twin
+    refs:
+    - kronberg1949
+    - brandon1966
+    tools:
+    - T3
+  coinsite:
+    name: 対応格子点
+    en: coincidence site
+    kind: A
+    group: model
+    def: 2つの格子を重ねたとき、両方の格子点がちょうど重なる点。対応格子点の並びが CSL をつくる。 Σ値は「格子点の何個に1個が対応格子点か」を表す。
+    sec:
+    - 19
+    - 54
+    rel:
+    - csl
+    - unitcell
+    tools:
+    - T3
+  brandon:
+    name: Brandon 基準
+    aliases:
+    - Brandon 基準
+    - Brandon基準
+    en: Brandon criterion
+    kind: A
+    group: model
+    def: 理想的な CSL の方位からのずれがどこまでなら対応粒界とみなすかの基準。許容角は 15°Σ^(−1/2) で、Σ1（小角度粒界）では 15° になる。 より厳しい Palumbo–Aust 基準（15°Σ^(−5/6)）もあり、どちらを使うかで対応粒界の割合が変わる（→ 3章）。
+    sec:
+    - 21
+    - 52
+    rel:
+    - csl
+    - lagb
+    refs:
+    - brandon1966
+  olattice:
+    name: O格子理論
+    aliases:
+    - O格子理論
+    - O格子
+    en: O-lattice theory
+    kind: B
+    group: model
+    def: Bollmann が提案した、2つの結晶格子の対応を一般化した理論。格子点に限らず、2つの格子の中で同じ位置関係にある点（O点）すべてを考える。 CSL を特別な場合として含み、粒界にできる転位の配列も同じ枠組みで扱える。
+    sec:
+    - 4
+    rel:
+    - csl
+    - dislmodel
+    refs:
+    - bollmann1970
+  amorph:
+    name: 非晶質セメント説
+    en: amorphous cement theory
+    kind: B
+    group: model
+    def: 粒界は、両側の結晶をつなぐ厚さ数原子の乱れた（非晶質の）層であるとする説。Rosenhain と Ewen が1912年ごろに唱えた。 高温で粒界が粒内より弱くなる現象を、粘性をもつ非晶質の層として説明しようとした。 その後、粒界が結晶学的な規則性をもつことが分かり、転位モデルや対応格子の考えに置き換えられた。
+    sec:
+    - 4
+    rel:
+    - transit
+    - dislmodel
+    refs:
+    - rosenhain1912
+    - watanabe2011
+  transit:
+    name: 遷移格子説
+    en: transition lattice model
+    kind: B
+    group: model
+    def: 粒界には両側の結晶の中間的な原子配列をもつ層があり、一方の結晶の格子から他方の格子へ移り変わるとする考え。Hargreaves と Hill（1929）が示した。 非晶質セメント説と違い、粒界の原子配列にも結晶としての規則性を認めた点で、後の構造モデルにつながる。
+    sec:
+    - 4
+    rel:
+    - amorph
+    - csl
+    refs:
+    - hargreaves1929
+    - watanabe2011
+  dislmodel:
+    name: 転位モデル
+    en: dislocation model
+    kind: A
+    group: model
+    def: 粒界を転位の並びとして表すモデル。小角度粒界では、刃状転位やらせん転位が規則正しく並んで方位差をつくる。 Read と Shockley（1950）はこのモデルから粒界エネルギーの方位差依存性を導いた。方位差が大きくなると転位芯が重なり、そのままでは使えなくなる。
+    sec:
+    - 4
+    - 6
+    rel:
+    - lagb
+    - rs
+    - edge
+    - burgers
+    - core
+    refs:
+    - read1950
+  rs:
+    name: Read–Shockley の式
+    aliases:
+    - Read–Shockley の式
+    - Read–Shockleyの式
+    en: Read–Shockley equation
+    kind: A
+    group: model
+    def: 小角度粒界のエネルギー γ を方位差 θ の関数として表す式 γ = γ₀θ(A − ln θ)。転位の列の弾性エネルギーから導かれた。 方位差が小さいところでは急に増え、方位差が大きくなるにつれて増え方が鈍る。
+    sec:
+    - 6
+    - 30
+    rel:
+    - dislmodel
+    - lagb
+    - gbenergy
+    - core
+    refs:
+    - read1950
+  topology:
+    name: トポロジー
+    en: topology
+    kind: C
+    group: model
+    def: 長さや角度ではなく、つながり方だけに注目して図形を扱う数学の分野。粒組織では、粒がいくつの面・稜・頂点をもつか、 粒界が三重点でどうつながるか、といった性質を扱う。C. S. Smith（1948）は粒組織の形を幾何学とトポロジーの立場から論じた。 粒界がネットワークとしてどうつながっているかは、粒界工学（→「粒界工学」の回）でも重要になる。
+    sec:
+    - 4
+    - 28
+    rel:
+    - triple
+    - gbeng
+    refs:
+    - smith1948
+  secrex:
+    name: 二次再結晶
+    en: secondary recrystallization
+    kind: C
+    group: prop
+    def: 一次再結晶が終わった組織を高温に保ったとき、ごく一部の結晶粒だけが周りの粒を食って異常に大きく成長する現象。異常粒成長とも呼ぶ。 大きく育った粒と周りの粒との間に特定の方位関係が現れることがあり、Kronberg と Wilson（1949）は銅の二次再結晶で見られる方位関係を対応格子で説明した。
+    sec:
+    - 4
+    - 47
+    rel:
+    - csl
+    - hoikankei
+    - abnormal
+    refs:
+    - kronberg1949
+  bicrystal:
+    name: 双結晶
+    en: bicrystal
+    kind: A
+    group: meas
+    def: 粒界を1つだけ含む、2つの結晶からなる試料。2つの結晶の方位と粒界面を決めて作れるので、粒界性格と性質の関係を1本の粒界ごとに調べるのに使われる。 「双晶（twin）」とは別の言葉なので注意。
+    sec:
+    - 4
+    - 22
+    - 30
+    - 56
+    rel:
+    - twin
+    - ryukaiseikaku
+    - ryukaimen
+    tools:
+    - T3
+  ebsp:
+    name: EBSP
+    aliases:
+    - EBSP
+    - 電子後方散乱パターン
+    en: electron backscatter pattern
+    kind: A
+    group: meas
+    def: SEM の中で傾けた試料に電子線を当てたとき、後方に散乱した電子がつくる回折パターン。結晶面に対応する帯（菊池バンド）が現れ、その配置から結晶方位が分かる。 Venables と Harland（1973）が、結晶方位を求める手法として示した。このパターンを使う方位測定法が EBSD である。
+    sec:
+    - 5
+    - 13
+    rel:
+    - ebsd
+    - sem
+    refs:
+    - venables1973
+  ebsd:
+    name: EBSD
+    aliases:
+    - SEM-EBSD
+    - EBSD
+    - OIM
+    - 自動方位測定
+    en: electron backscatter diffraction
+    kind: A
+    group: meas
+    def: EBSP を自動で指数付けし、試料表面の各点の結晶方位を測る方法。方位の地図（IPF マップなど）や、粒界ごとの方位差・Σ値が得られる。 1990年代初めに自動化され（OIM と呼ばれることもある）、多結晶体の粒界を大量に、統計的に調べられるようになった。
+    sec:
+    - 13
+    - 14
+    - 15
+    rel:
+    - ebsp
+    - ebsd3d
+    - sem
+    - misori
+    refs:
+    - adams1993
+  ebsd3d:
+    name: 3D-EBSD
+    aliases:
+    - 3D-EBSD
+    - 3次元EBSD
+    en: three-dimensional EBSD
+    kind: A
+    group: meas
+    def: 試料を少しずつ削り（連続断面）、各断面で EBSD を測って、3次元の結晶粒組織を組み立てる方法。 断面1枚では分からない粒界面の向きや、粒界の3次元的なつながりを直接調べられる。削り方には機械研磨や集束イオンビーム（FIB）などがある。
+    sec:
+    - 5
+    - 27
+    - 28
+    rel:
+    - ebsd
+    - ryukaimen
+    refs:
+    - randle2008
+    - liu2018
+  apt:
+    name: 3D-AP
+    aliases:
+    - 3D-AP
+    - 3DAP
+    - 3次元アトムプローブ
+    - アトムプローブ
+    - APT
+    en: three-dimensional atom probe
+    kind: A
+    group: meas
+    def: 針状に加工した試料の先端から、電圧パルスやレーザーで原子を1個ずつ電界蒸発させ、飛行時間から元素を、検出位置から元の場所を決めて、 原子の3次元分布を組み立てる方法。粒界に集まった微量元素（偏析）を、ナノメートルの分解能で定量できる。
+    sec:
+    - 5
+    - 57
+    - 59
+    rel:
+    - stem4d
+    - tem
+    refs:
+    - miyamoto2018
+    - herbig2015
+  stem4d:
+    name: 4D-STEM
+    aliases:
+    - 4D-STEM
+    en: four-dimensional STEM
+    kind: B
+    group: meas
+    def: STEM で電子線を試料の上で走査し、各点で回折パターン全体を記録する方法。2次元の走査位置 × 2次元の回折パターンで、4次元のデータになる。 結晶方位やひずみの分布を、ナノメートルの分解能で地図にできる。高速な電子検出器と計算機の発達で広まった。
+    sec:
+    - 5
+    - 60
+    rel:
+    - tem
+    - apt
+    refs:
+    - ophus2019
+  tem:
+    name: TEM
+    aliases:
+    - TEM
+    - 透過電子顕微鏡
+    en: transmission electron microscope
+    kind: C
+    group: meas
+    def: 薄く加工した試料に電子線を透過させて、像や回折図形を得る顕微鏡。転位や粒界の構造、析出物を、ナノメートル以下の分解能で観察できる。
+    sec:
+    - 5
+    rel:
+    - sem
+    - stem4d
+  sem:
+    name: SEM
+    aliases:
+    - SEM
+    - 走査電子顕微鏡
+    en: scanning electron microscope
+    kind: C
+    group: meas
+    def: 細く絞った電子線で試料の表面を走査し、出てくる電子で像をつくる顕微鏡。EBSD は SEM に専用の検出器を付けて行う。
+    sec:
+    - 5
+    - 13
+    rel:
+    - ebsd
+    - ebsp
+    - tem
+  burgers:
+    name: バーガースベクトル
+    en: Burgers vector
+    kind: C
+    group: disl
+    def: 転位のまわりを一周する回路（バーガース回路）が閉じない分を表すベクトルで、転位がつくる結晶のずれの大きさと向きを表す。 刃状転位では転位線に垂直、らせん転位では平行になる。小角度粒界の転位の間隔は D ≈ b/θ（b はバーガースベクトルの大きさ）で見積もれる。
+    sec:
+    - 6
+    rel:
+    - edge
+    - dislmodel
+    - core
+    tools:
+    - DM
+  core:
+    name: 転位芯
+    en: dislocation core
+    kind: C
+    group: disl
+    def: 転位線のすぐ近く（数原子以内）の、原子配列が大きく乱れた領域。ここでは弾性論が成り立たない。Read–Shockley の式の定数 A は、転位芯のエネルギーを含む。 方位差が大きくなり、転位の間隔が転位芯の大きさに近づくと、転位芯が重なって個々の転位として区別できなくなる。
+    sec:
+    - 6
+    rel:
+    - burgers
+    - rs
+    - hagb
+  edge:
+    name: 刃状転位
+    en: edge dislocation
+    kind: C
+    group: disl
+    def: 結晶の中に余分な原子面が半分だけ差し込まれた形の、線状の欠陥。バーガースベクトルが転位線に垂直。 対称傾角粒界は、同じ向きの刃状転位が等間隔に並んだものとして表せる。
+    sec:
+    - 6
+    - 23
+    rel:
+    - burgers
+    - tilt
+    - dislmodel
+    tools:
+    - DM
+  polygon:
+    name: ポリゴニゼーション
+    en: polygonization
+    kind: C
+    group: disl
+    def: 曲げなどで導入された転位が、焼なましの間に同じ向きのものどうし壁のように並び直し、小角度粒界（サブグレイン境界）をつくる現象。回復の過程の一つ。 講義では口頭で補足する。
+    sec:
+    - 6
+    rel:
+    - lagb
+    - edge
+  symop:
+    name: 対称回転操作
+    aliases:
+    - 対称回転操作
+    - 結晶の対称性
+    - 対称系
+    en: symmetry rotation
+    kind: A
+    group: cryst
+    def: 結晶を回しても元と見分けがつかなくなる回転。立方晶には、何もしない回転（恒等操作）を含めて24個ある。 このため1つの方位差を表す回転が複数あり、その中で回転角が最小のものを方位差として使う（→ 1.5）。
+    sec:
+    - 17
+    - 18
+    rel:
+    - misori
+    - unitcell
+    tools:
+    - T2
+  unitcell:
+    name: 単位胞
+    en: unit cell
+    kind: C
+    group: cryst
+    def: 平行移動をくり返すだけで結晶格子を隙間なく埋め尽くせる、くり返しの単位となる平行六面体。 Σ値は、CSL の単位胞の体積が、もとの結晶の単位胞の体積の何倍かで定義される。
+    sec:
+    - 19
+    rel:
+    - csl
+    - coinsite
+  gbenergy:
+    name: 粒界エネルギー
+    en: grain boundary energy
+    kind: A
+    group: prop
+    def: 粒界があることで増える、単位面積あたりのエネルギー（J/m²）。粒界性格で変わり、粒成長の駆動力や、粒界での析出・偏析・腐食の起こりやすさに関わる。 三重点の釣り合いやサーマルグルーブの形から測れる。
+    sec:
+    - 6
+    - 29
+    - 30
+    - 31
+    - 32
+    rel:
+    - rs
+    - triple
+    - ryukaiseikaku
+  triple:
+    name: 三重点
+    en: triple junction
+    kind: A
+    group: prop
+    def: 3つの結晶粒が出会う線（断面では点）。3本の粒界の張力の釣り合いから、粒界エネルギーの比を求められる（Herring の釣り合い）。 粒界のネットワークがどうつながるかを考えるときの単位にもなる。
+    sec:
+    - 3
+    - 31
+    - 49
+    rel:
+    - gbenergy
+    - topology
+    - igc
+  igc:
+    name: 粒界腐食
+    en: intergranular corrosion
+    kind: A
+    group: degr
+    def: 粒の内部はほとんど腐食されず、粒界に沿って選択的に腐食が進む現象。オーステナイト系ステンレス鋼では、 粒界に Cr 炭化物が析出して周りに Cr 欠乏層ができること（鋭敏化）がおもな原因になる。粒界性格によって起こりやすさが変わる。
+    sec:
+    - 3
+    - 41
+    - 44
+    - 48
+    - 49
+    - 56
+    rel:
+    - ryukaiseikaku
+    - triple
+    - igf
+  igf:
+    name: 粒界破壊
+    aliases:
+    - 粒界破壊
+    en: intergranular fracture
+    kind: A
+    group: degr
+    def: き裂が粒の内部ではなく粒界に沿って進む破壊。不純物元素の粒界偏析（たとえば Cu 中の Bi、鋼中の P）で粒界の結合が弱まると起こりやすくなる（粒界脆化）。
+    sec:
+    - 3
+    - 37
+    rel:
+    - igc
+    - twin
+    - embrit
+  gbeng:
+    name: 粒界工学
+    en: grain boundary engineering
+    kind: B
+    group: kind
+    def: 加工と熱処理で粒界性格の分布（特に対応粒界の割合と、ランダム粒界のつながり方）を制御し、粒界腐食や粒界割れなどを抑える考え方と技術。 渡邊（1984）の「粒界設計と制御」に始まる。「粒界工学」の回で詳しく扱う。
+    sec:
+    - 5
+    - 48
+    - 50
+    - 62
+    rel:
+    - ryukaiseikaku
+    - gbcd
+    - percol
+    - ebsd
+    refs:
+    - watanabe2011

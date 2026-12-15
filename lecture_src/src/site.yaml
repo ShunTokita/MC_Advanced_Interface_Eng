@@ -1,0 +1,16 @@
+# サイト全体の設定。lectures の順にタブを並べる。toc.yaml の無い回は「準備中」
+title: 界面制御学特論
+subtitle: 講義のまとめと用語集
+lectures:
+  - id: structure
+    title: 粒界の構造と性質
+  - id: gbe
+    title: 粒界工学
+  - id: joining
+    title: 異材接合
+tools:
+  T1: {name: "T1 結晶方位ビューア", url: "https://shuntokita.github.io/MC_Advanced_Interface_Eng/t1_orientation.html"}
+  T2: {name: "T2 方位差計算", url: "https://shuntokita.github.io/MC_Advanced_Interface_Eng/t2_misorientation.html"}
+  T3: {name: "T3 CSL可視化", url: "https://shuntokita.github.io/MC_Advanced_Interface_Eng/t3_csl.html"}
+  T4: {name: "T4 粒界網の浸透確率", url: "https://shuntokita.github.io/MC_Advanced_Interface_Eng/t4_percolation.html"}
+  DM: {name: "転位の運動ツール", url: "https://shuntokita.github.io/Dislocation_move/"}

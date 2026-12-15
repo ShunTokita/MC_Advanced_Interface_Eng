@@ -1,0 +1,854 @@
+# 追加の用語（スライド7〜62）。build で terms_base.yaml と合わせる
+# ---------------------------------------------------------------- 結晶学・方位の表し方
+crysori:
+  name: 結晶方位
+  en: crystal orientation
+  kind: A
+  group: cryst
+  def: >-
+    試料に対して結晶がどちらを向いているか。試料座標系に対する結晶座標系の向きで表し、回転の自由度は3つ。
+    ミラー指数、オイラー角、回転行列、軸＋回転角の4通りで表せる。
+  sec: [7, 8, 9, 10, 11]
+  rel: [samplecs, euler, rotmat, axisangle, misori]
+  tools: [T1]
+samplecs:
+  name: 試料座標系
+  aliases: [試料座標系, RD・TD・ND]
+  en: sample coordinate system
+  kind: A
+  group: cryst
+  def: >-
+    試料に固定した直交座標系。圧延材では圧延方向（RD）、板幅方向（TD）、板面の法線方向（ND）を軸にとる。
+    結晶方位は、この座標系に対して結晶座標系がどう向いているかで表す。
+  sec: [7, 10]
+  rel: [cryscs, crysori, texture]
+cryscs:
+  name: 結晶座標系
+  en: crystal coordinate system
+  kind: A
+  group: cryst
+  def: >-
+    結晶の [100]・[010]・[001] 軸を座標軸にとった直交座標系（立方晶の場合）。回転行列の各行は、結晶の軸を試料座標系で表したものになる。
+  sec: [7, 10]
+  rel: [samplecs, rotmat]
+miller:
+  name: ミラー指数
+  en: Miller indices
+  kind: C
+  group: cryst
+  def: >-
+    結晶の面を (hkl)、方向を [uvw] で表す指数。集合組織の方位は、板面に平行な面と圧延方向に平行な方向の組 (hkl)[uvw] で表す。
+    {} と <> で書くと、対称的に等価な面や方向をまとめて指す。
+  sec: [7, 8]
+  rel: [crysori, texcomp]
+texture:
+  name: 集合組織
+  en: texture
+  kind: A
+  group: cryst
+  def: >-
+    多結晶体の結晶粒の方位が、ある向きに偏って分布している状態。圧延や再結晶でできる。
+    極点図や方位分布関数で表し、代表的な方位には Cube、Goss、Brass などの名前が付いている（「異材接合」の回の接合部の解析でも使う）。
+  sec: [8, 12]
+  rel: [texcomp, polefig, samplecs]
+texcomp:
+  name: 方位成分（Cube・Goss・Brass・Copper・S）
+  aliases: [Cube, Goss, Brass, Copper, 方位成分]
+  en: texture components
+  kind: A
+  group: cryst
+  def: >-
+    集合組織によく現れる代表的な方位の名前。Cube {001}<100>、Goss {110}<001>、Brass {110}<112>、Copper {112}<111>、S {123}<634>。
+    オイラー角ではそれぞれ (0, 0, 0)、(0, 45, 0)、(35, 45, 0)、(90, 35, 45)、(59, 37, 63) にあたる。
+  sec: [8, 12]
+  rel: [texture, euler, miller]
+  tools: [T1]
+euler:
+  name: オイラー角
+  aliases: [オイラー角, Bunge の表記]
+  en: Euler angles
+  kind: A
+  group: cryst
+  def: >-
+    結晶方位を3回の回転の角度 (φ1, Φ, φ2) で表す方法。材料分野でふつう使う Bunge の表記では、ND（Z）軸まわりに φ1、
+    回った後の X′ 軸まわりに Φ、さらに傾いた Z″ 軸まわりに φ2 だけ回す。2回目以降は回転後の軸のまわりに回す点に注意。EBSD のデータはこの形で出力される。
+  sec: [8, 9]
+  rel: [rotmat, axisangle, crysori, texcomp]
+  tools: [T1]
+rotmat:
+  name: 回転行列
+  aliases: [回転行列, 方位行列]
+  en: rotation matrix
+  kind: A
+  group: cryst
+  def: >-
+    結晶方位を3×3の行列 g で表したもの。オイラー角の3つの回転を掛け合わせて作る。
+    列を読むと RD・ND が結晶のどの方向か（ミラー指数）がわかり、行を読むと結晶軸が試料のどちらを向いているかがわかる。
+    逆回転は転置で求まるので、方位差の計算に便利。
+  sec: [10, 16]
+  rel: [euler, axisangle, misori, cryscs]
+axisangle:
+  name: 軸＋回転角
+  en: axis–angle pair
+  kind: A
+  group: cryst
+  def: >-
+    どんな回転も、ある1本の軸のまわりの1回の回転で表せる（オイラーの回転定理）。その軸と回転角の組で方位や方位差を表す方法。
+    回転角は回転行列の対角成分の和から、回転軸は非対角成分の差から求まる。方位差の表示によく使う。
+  sec: [11, 16]
+  rel: [rotmat, misori, euler]
+  tools: [T1]
+polefig:
+  name: 極点図
+  en: pole figure
+  kind: A
+  group: cryst
+  def: >-
+    ある結晶面（たとえば {110}）の法線が試料座標系でどの向きにあるかを、ステレオ投影で示した図。集合組織の表示に使う。
+    異なる方位が同じ極点図上で重なることがあり（Brass と Goss の {110} など）、極点図だけでは方位を区別できない場合がある。
+  sec: [12]
+  rel: [texture, ipf, texcomp]
+  tools: [T1]
+ipf:
+  name: 逆極点図（IPF）
+  aliases: [逆極点図, IPFマップ, IPF, 標準三角形]
+  en: inverse pole figure
+  kind: A
+  group: cryst
+  def: >-
+    試料のある方向（たとえば ND）が、結晶のどの方向にあたるかを示す図。立方晶では標準三角形の中の位置で表す。
+    EBSD の IPF マップは、各点をこの標準三角形の色で塗った方位の地図。
+  sec: [15]
+  rel: [ebsd, polefig]
+
+# ---------------------------------------------------------------- 観察・測定（EBSD）
+kikuchi:
+  name: 菊池バンド
+  aliases: [菊池バンド, 菊池パターン]
+  en: Kikuchi band
+  kind: A
+  group: meas
+  def: >-
+    試料内で散乱した電子のうち、結晶面でブラッグ条件を満たしたものが回折されてできる帯。帯の中心線は結晶面を空間に広げて投影したもので、帯の交点が晶帯軸になる。
+    EBSP は菊池バンドの集まりで、その配置から結晶方位が求まる。
+  sec: [13, 14]
+  rel: [ebsp, hough]
+hough:
+  name: Hough 変換
+  aliases: [Hough 変換, ハフ変換]
+  en: Hough transform
+  kind: A
+  group: meas
+  def: >-
+    画像の中の直線を、パラメータ空間の点に変換して検出する方法。EBSD では菊池バンドを自動で見つけるのに使う。
+  sec: [14]
+  rel: [kikuchi, indexing]
+indexing:
+  name: 指数付け
+  aliases: [指数付け, 3バンド法]
+  en: indexing
+  kind: A
+  group: meas
+  def: >-
+    検出した菊池バンドに結晶面の指数を当てはめ、方位を決めること。3本のバンドがなす角を、計算しておいた結晶面どうしの角度と照合する（3バンド法）。
+    検出したバンドから3本を選ぶ組み合わせすべてで解き、多数決で方位を決める（8本なら56通り）。
+  sec: [14]
+  rel: [hough, ebsd]
+damage:
+  name: 加工層
+  en: deformed surface layer
+  kind: A
+  group: meas
+  def: >-
+    機械研磨で試料の表面近くに残る、ひずんだ層。EBSD の情報は表面から数十 nm と浅いので、加工層が残るとパターンが不鮮明になる。
+    機械研磨では砥粒径の約1/3の深さまで残るとされ、コロイダルシリカでの仕上げや電解研磨、イオンビームで取り除く。
+  sec: [15]
+  rel: [electropol, ebsd]
+electropol:
+  name: 電解研磨
+  en: electropolishing
+  kind: C
+  group: meas
+  def: >-
+    試料を陽極にして電解液中で電流を流し、表面の凸部を優先的に溶かして平滑にする研磨法。機械的な力をかけないので加工層が残らない。
+  sec: [15]
+  rel: [damage]
+
+# ---------------------------------------------------------------- CSL
+sigma:
+  name: Σ値
+  aliases: [Σ値]
+  en: Σ value
+  kind: A
+  group: model
+  def: >-
+    対応方位関係の「一致の度合い」を表す数。CSL の単位胞の体積がもとの単位胞の何倍か、つまり格子点の何個に1個が対応格子点かを表す。
+    立方晶では奇数になり、Σ が小さいほど対応格子点が多い。同じ Σ で回転角・軸が違うものは a・b で区別する（Σ13a・Σ13b など）。
+  sec: [19, 20, 54]
+  rel: [csl, coinsite, cslgb, planardens]
+  tools: [T3]
+cslgb:
+  name: 対応粒界
+  aliases: [対応粒界, CSL粒界]
+  en: CSL boundary
+  kind: A
+  group: kind
+  def: >-
+    対応方位関係（Σ値の小さい関係、ふつうは Σ ≤ 29）に近い方位差をもつ粒界。理想の方位からのずれの許容は Brandon 基準などで決める。
+    一般に、ランダム粒界より腐食や析出、偏析が起こりにくいとされる。ただし Σ だけでは性質が決まらないことは3章で扱う。
+  sec: [19, 20, 44, 48]
+  rel: [randomgb, sigma, brandon, palumbo]
+randomgb:
+  name: ランダム粒界
+  aliases: [ランダム粒界, 一般粒界]
+  en: random boundary
+  kind: A
+  group: kind
+  def: >-
+    対応粒界にあたらない大角度粒界。エネルギーが高く、粒界腐食、析出、偏析、粒界割れが起こりやすい。
+    材料全体の劣化は、ランダム粒界がどのようにつながっているかで決まる（パーコレーション）。
+  sec: [19, 28, 48, 49]
+  rel: [cslgb, percol, hagb, igc]
+palumbo:
+  name: Palumbo–Aust 基準
+  aliases: [Palumbo–Aust 基準, Palumbo–Aust基準]
+  en: Palumbo–Aust criterion
+  kind: A
+  group: model
+  def: >-
+    理想の対応方位からのずれの許容角を 15°Σ^(−5/6) とする基準。Brandon 基準（15°Σ^(−1/2)）より厳しく、Σ が大きいほど両者の差が開く。
+    どちらの基準を使うかで「対応粒界の割合」が変わる。
+  sec: [21, 52]
+  rel: [brandon, deviation, cslgb]
+  refs: [palumbo1998]
+  tools: [T2]
+deviation:
+  name: ずれ角 Δθ
+  aliases: [ずれ角]
+  en: deviation angle
+  kind: A
+  group: model
+  def: >-
+    実際の粒界の方位差が、理想の対応方位関係からどれだけずれているかを表す角度。許容角（Brandon 基準の Δθc など）と比べて対応粒界かどうかを判定する。
+    304 鋼の炭化物析出では、析出の臨界が Δθ/Δθc でほぼ一定の曲線になり、保持時間とともに下がる（粉川の解説）。
+  sec: [21, 43, 44, 52]
+  rel: [brandon, palumbo, sensit]
+  refs: [kokawa2022]
+
+# ---------------------------------------------------------------- 粒界面・5パラメータ
+cohtwin:
+  name: 整合・非整合双晶界面
+  aliases: [整合・非整合双晶界面, 整合双晶界面, 非整合双晶界面, 整合双晶, 非整合双晶]
+  en: coherent / incoherent twin boundary
+  kind: A
+  group: kind
+  def: >-
+    同じ Σ3（60°<111>）でも、粒界面によって構造がまったく違う。{111}/{111} の整合双晶界面は界面の原子を両側で共有し、エネルギーが非常に低い。
+    {112}/{112} などの非整合双晶界面は原子の並びが乱れ、エネルギーが高い。Ni の計算では Σ3 の41種でエネルギーが 0.06 から約 1.0 J/m² まで分布する。
+  sec: [24, 59]
+  rel: [twin, ryukaimen, fivep]
+  refs: [olmsted2009, zhang2023]
+  tools: [T3]
+fivep:
+  name: 5つのパラメータ
+  aliases: [5つのパラメータ, 5パラメータ]
+  en: five macroscopic parameters
+  kind: A
+  group: kind
+  def: >-
+    粒界の巨視的な幾何を決める5つの量。方位差が3つ（回転軸の向き2つと回転角1つ）、粒界面の法線が2つ。
+    CSL モデルの Σ は方位差の3つだけを扱うので、粒界面の2つの影響を含まない。
+  sec: [25, 26, 61]
+  rel: [misori, ryukaimen, stereo, gbcd]
+  refs: [rohrer2011]
+stereo:
+  name: ステレオロジー
+  en: stereology
+  kind: A
+  group: meas
+  def: >-
+    2次元の断面の観察から、3次元の組織の量を統計的に推定する方法。1つの断面の EBSD マップでは粒界面の傾きがわからないが、
+    大量の粒界の跡（断面上の線）を統計処理すると粒界面の分布を推定できる。Saylor らは約 5×10⁴ 本の線分で約 10° の分解能が得られることを示した。
+  sec: [26]
+  rel: [fivep, ebsd3d, ryukaimen]
+  refs: [saylor2004]
+gbcd:
+  name: 粒界性格分布
+  aliases: [粒界性格分布, GBCD]
+  en: grain boundary character distribution
+  kind: A
+  group: kind
+  def: >-
+    多結晶体の中にどんな粒界性格の粒界がどれだけあるかの分布。ふつうは Σ ごとの割合（長さ分率など）で表すが、5つのパラメータで表した分布も測られるようになった。
+    粒界性格分布を制御して劣化を抑えるのが粒界工学（→「粒界工学」の回）。
+  sec: [26, 61, 62]
+  rel: [ryukaiseikaku, gbeng, fivep]
+percol:
+  name: パーコレーション
+  aliases: [パーコレーション, 浸透確率]
+  en: percolation
+  kind: A
+  group: kind
+  def: >-
+    網目の一部がつながって、端から端まで通じる経路ができるかどうかを扱う考え方。粒界では、腐食されやすいランダム粒界が試料を貫いてつながるかが問題になる。
+    分断に必要な対応粒界の割合（閾値）は、2次元の実測で約 70%、3次元の理論計算で約 80% とされる。「粒界工学」の回で T4 を使って扱う。
+  sec: [28, 49, 62]
+  rel: [randomgb, gbeng, topology, fractal]
+  refs: [michiuchi2006, frary2005]
+  tools: [T4]
+atomsim:
+  name: 原子シミュレーション
+  en: atomistic simulation
+  kind: C
+  group: meas
+  def: >-
+    原子間の相互作用（ポテンシャル）を与えて、原子の配置とエネルギーを計算機で求める方法。粒界では、さまざまな方位差と粒界面の粒界のエネルギーを系統的に計算できる。
+    Olmsted らは Ni と Al の388種の粒界を計算した。
+  sec: [24, 25, 53]
+  rel: [gbenergy, cohtwin]
+  refs: [olmsted2009]
+
+# ---------------------------------------------------------------- 粒界の性質
+typeab:
+  name: Type A・Type B の粒界現象
+  aliases: [Type A, Type B]
+  en: type A / type B phenomena
+  kind: A
+  group: prop
+  def: >-
+    粒界の性質が方位差に対してどう変わるかの2つの型（渡邊による分類）。Type A は拡散、移動、すべり、腐食、偏析、析出のような「起こりやすさ」で、
+    エネルギーの高い粒界ほど盛んになり、対応方位で谷になる。Type B は破壊強度のような「強さ」で、エネルギーの低い粒界ほど高く、対応方位で山になる。
+  sec: [29, 35, 45]
+  rel: [gbenergy, cusp, ryukaiseikaku]
+  refs: [watanabe2011]
+cusp:
+  name: カスプ
+  en: cusp
+  kind: A
+  group: prop
+  def: >-
+    方位差に対して粒界エネルギーなどをプロットしたとき、特定の方位差（小角度や Σ3・Σ9・Σ11 など）で鋭くくぼむ部分。
+    その方位差の粒界が周期的な構造をもち、エネルギーが低いことを表す。
+  sec: [29, 30]
+  rel: [gbenergy, typeab, cslgb]
+surfen:
+  name: 表面エネルギー
+  en: surface energy
+  kind: C
+  group: prop
+  def: >-
+    固体の表面があることで増える、単位面積あたりのエネルギー。サーマルグルーブの測定では、表面エネルギーを基準にして粒界エネルギーの相対値を求める。
+  sec: [31, 32]
+  rel: [gbenergy, dihedral, groove]
+herring:
+  name: 界面張力の釣り合い（Herring）
+  aliases: [Herring の釣り合い, 界面張力の釣り合い]
+  en: Herring's equation
+  kind: A
+  group: prop
+  def: >-
+    3本の界面が会う点（三重点）で、界面張力（＝界面エネルギー）が力の釣り合いを満たす条件。各界面のエネルギーは、向かい合う角の正弦に比例する。
+    界面エネルギーの方位依存によるトルク項を無視した近似である。
+  sec: [31]
+  rel: [triple, dihedral, gbenergy]
+dihedral:
+  name: 二面角
+  en: dihedral angle
+  kind: A
+  group: prop
+  def: >-
+    界面どうしがなす角度。三重点やサーマルグルーブの溝の底で測り、界面張力の釣り合いから界面エネルギーの比を求める。
+  sec: [31, 32, 33]
+  rel: [herring, groove]
+groove:
+  name: サーマルグルーブ
+  aliases: [サーマルグルーブ, 熱腐食]
+  en: thermal groove
+  kind: A
+  group: prop
+  def: >-
+    高温に保つと、粒界が表面に出たところが表面拡散で溝になったもの（熱腐食で生じる粒界溝）。溝の底では粒界の張力と左右の表面の張力が釣り合い、
+    γgb ＝ 2γs cos(ψ/2) から粒界エネルギーの相対値が求まる。溝の形は原子間力顕微鏡などで測る。
+  sec: [32, 33]
+  rel: [dihedral, surfen, gbenergy]
+bonding:
+  name: 拡散接合
+  en: diffusion bonding
+  kind: B
+  group: prop
+  def: >-
+    材料どうしを加圧・加熱して密着させ、原子の拡散で接合する方法。接合界面は粒界と同じように扱え、サーマルグルーブで界面エネルギーを測った例がある（大橋ら）。
+    「異材接合」の回で詳しく扱う。
+  sec: [33]
+  rel: [groove, ecp]
+  refs: [ohashi2000]
+ecp:
+  name: 電子チャネリングパターン
+  aliases: [電子チャネリングパターン, ECP]
+  en: electron channeling pattern
+  kind: B
+  group: meas
+  def: >-
+    SEM で電子線の入射角を変えたときに、結晶面に沿った電子の通り抜けやすさの違いで現れる模様。EBSD の普及前に、結晶方位を測る方法として使われた。
+  sec: [33]
+  rel: [ebsp, sem]
+gbdiff:
+  name: 粒界拡散
+  en: grain boundary diffusion
+  kind: A
+  group: prop
+  def: >-
+    粒界に沿った原子の拡散。粒界は原子の並びが乱れているので、粒内（体拡散）より活性化エネルギーが小さく、低温ほど相対的に速くなる。
+    SUS316 中の Cr では、粒界拡散の活性化エネルギーは体拡散の約0.4倍。ランダム粒界が多いほど速い（Type A）。
+  sec: [34, 35, 44]
+  rel: [arrhenius, actenergy, typeab, igscc]
+  refs: [mizouchi2004]
+arrhenius:
+  name: アレニウスプロット
+  en: Arrhenius plot
+  kind: A
+  group: prop
+  def: >-
+    拡散係数などの対数を、絶対温度の逆数に対してプロットした図。D ＝ D₀ exp(−Q/RT) に従えば直線になり、傾きから活性化エネルギー Q が求まる。
+  sec: [34, 45]
+  rel: [actenergy, gbdiff, mobility]
+actenergy:
+  name: 活性化エネルギー
+  en: activation energy
+  kind: C
+  group: prop
+  def: >-
+    原子が移動するなどの過程を起こすために越えなければならないエネルギーの山の高さ。小さいほど低温でも起こりやすい。
+  sec: [34, 45]
+  rel: [arrhenius, gbdiff]
+igscc:
+  name: 粒界応力腐食割れ（IGSCC）
+  aliases: [粒界応力腐食割れ, IGSCC, 応力腐食割れ]
+  en: intergranular stress corrosion cracking
+  kind: A
+  group: degr
+  def: >-
+    腐食環境と引張応力が重なったとき、粒界に沿って割れが進む現象。ステンレス鋼や Ni 基合金の原子炉配管などで問題になる。
+    軽水炉の使用温度（約 600 K）での粒界拡散のデータは、この現象を理解するために必要とされた。
+  sec: [35, 48]
+  rel: [igc, gbdiff, sensit]
+gbseg:
+  name: 粒界偏析
+  en: grain boundary segregation
+  kind: A
+  group: prop
+  def: >-
+    溶質原子が粒内より粒界に多く集まる現象。粒界にいる方がエネルギーが低い（偏析の自由エネルギーが負）ために起こる。
+    偏析した元素は粒界の結合を弱め、粒界脆化の原因になる。偏析量は粒界性格だけでなく熱履歴でも変わる（3章）。
+  sec: [36, 37, 57, 58, 59, 60]
+  rel: [mclean, noneq, embrit, apt]
+mclean:
+  name: McLean の式（平衡偏析）
+  aliases: [McLean の式, McLeanの式, 平衡偏析]
+  en: McLean isotherm
+  kind: A
+  group: prop
+  def: >-
+    平衡状態での粒界偏析量を、粒界の席を溶質が埋める割合と粒内の濃度の関係として表した式（ラングミュア型の吸着式）。
+    低温ほど平衡の偏析量は多いが、実際には拡散が遅いので平衡に達しないことが多い。
+  sec: [36, 57]
+  rel: [gbseg, noneq]
+  refs: [mclean1957]
+temper:
+  name: 焼戻し脆性
+  en: temper embrittlement
+  kind: A
+  group: degr
+  def: >-
+    鋼を特定の温度域で焼戻したり徐冷したりすると、P、Sn、Sb などが旧オーステナイト粒界に偏析して、粒界で割れやすくなる現象。
+  sec: [37, 48]
+  rel: [embrit, gbseg, pag]
+embrit:
+  name: 粒界脆化
+  aliases: [粒界脆化]
+  en: intergranular embrittlement
+  kind: A
+  group: degr
+  def: >-
+    不純物元素の偏析や水素などで粒界の結合が弱まり、粒界で割れやすくなること。Cu 中の Bi、鋼の焼戻し脆性（P、Sn、Sb）が代表例。
+    結果として起こる破壊が粒界破壊。き裂の進み方は粒界性格によって変わり、双晶境界はき裂を止める障壁になる。
+  sec: [37, 48]
+  rel: [igf, gbseg, temper, hembrit]
+
+# ---------------------------------------------------------------- 析出・腐食
+hetnuc:
+  name: 不均一核生成
+  en: heterogeneous nucleation
+  kind: A
+  group: degr
+  def: >-
+    粒界や転位などの欠陥の上で、析出物の核ができること。核ができると消える粒界の分だけ界面エネルギーが得になるので、粒内での核生成（均一核生成）より障壁が低い。
+    粒界エネルギーが高いほど起こりやすい（Type A）。
+  sec: [38]
+  rel: [contact, m23c6, typeab]
+contact:
+  name: 接触角
+  aliases: [接触角, ぬれ角]
+  en: contact angle
+  kind: A
+  group: degr
+  def: >-
+    粒界上にできたレンズ形の核が粒界となす角 θ。cos θ ＝ γgb/2γαβ で決まり、粒界エネルギーが高いほど θ が小さく、核生成の活性化エネルギーの比 f(θ) が小さくなる。
+    古典的な核生成モデルでの扱いで、実際の析出物は結晶学的な方位関係で形が決まる（スライド39）。
+  sec: [38]
+  rel: [hetnuc, cubecube]
+m23c6:
+  name: M₂₃C₆
+  aliases: [M₂₃C₆, M23C6, Cr 炭化物, Cr炭化物]
+  en: M23C6 carbide
+  kind: A
+  group: degr
+  def: >-
+    Cr を主成分とする金属元素 M と炭素の化合物で、オーステナイト系ステンレス鋼や Ni 基合金の粒界に析出する炭化物。
+    格子定数が母相のほぼ3倍の立方晶で、片側の粒と cube-on-cube の方位関係をもって析出する。析出物のまわりに Cr 欠乏層ができると鋭敏化する。
+  sec: [39, 40, 41]
+  rel: [cubecube, sensit, crdep, serration]
+  refs: [lewis1965]
+cubecube:
+  name: cube-on-cube
+  aliases: [cube-on-cube]
+  en: cube-on-cube orientation relationship
+  kind: A
+  group: degr
+  def: >-
+    析出物と母相の立方晶の結晶軸どうしが平行になる方位関係。粒界の M₂₃C₆ は、粒界の片側の粒とこの関係をもつ。
+    {111} 面の原子配列の食い違いが小さいので、その側の界面は部分的に整合になる。
+  sec: [39]
+  rel: [m23c6, hoikankei, discprec]
+  refs: [lewis1965]
+discprec:
+  name: 不連続析出
+  en: discontinuous precipitation
+  kind: A
+  group: degr
+  def: >-
+    粒界が移動しながら、その後ろに析出物を残していく形の析出。移動する粒界に沿って溶質が速く運ばれる。
+    Lewis と Hattersley の M₂₃C₆ の例では、もう一方の粒の側で粒界が移動して析出物を囲んでいる。
+  sec: [39]
+  rel: [cubecube, gbmig]
+  refs: [lewis1965]
+serration:
+  name: 粒界セレーション
+  aliases: [粒界セレーション, セレーション粒界, セレーション]
+  en: grain boundary serration
+  kind: A
+  group: degr
+  def: >-
+    粒界がジグザグに折れ曲がった形になること。粒界の M₂₃C₆ が片側の粒から隣の粒へ成長して起こるモデルや、Ni 基超合金で γ′ 粒子が粒界を押し動かす機構が提案されている。
+    高温・低応力でキャビティによる粒界割れが起こる条件で、クリープ寿命と延性を上げる。
+  sec: [40]
+  rel: [m23c6, gammap, creep, cavity]
+  refs: [koul1983, tang2018]
+gammap:
+  name: γ′
+  aliases: [γ′]
+  en: gamma prime
+  kind: C
+  group: degr
+  def: >-
+    Ni 基超合金の強化相となる Ni₃(Al, Ti) の金属間化合物。母相（γ）と整合な L1₂ 構造の微細な粒子として析出する。
+  sec: [40]
+  rel: [nisuper, serration]
+nisuper:
+  name: Ni 基超合金
+  aliases: [Ni 基超合金, Ni基超合金]
+  en: Ni-based superalloy
+  kind: C
+  group: degr
+  def: >-
+    Ni を主成分とし、γ′ 相などで強化した耐熱合金。ガスタービンなどの高温部品に使われ、高温でのクリープ強度が重要になる。
+  sec: [40, 48]
+  rel: [gammap, creep, serration]
+creep:
+  name: クリープ
+  en: creep
+  kind: C
+  group: degr
+  def: >-
+    高温で一定の応力をかけ続けたとき、時間とともに変形が進む現象。高温・低応力では粒界すべりと空孔の集まりで粒界にキャビティができ、粒界割れにつながる。
+  sec: [40, 48]
+  rel: [cavity, gbslide, serration]
+sensit:
+  name: 鋭敏化
+  aliases: [鋭敏化]
+  en: sensitization
+  kind: A
+  group: degr
+  def: >-
+    オーステナイト系ステンレス鋼を 500〜800 °C 付近に保ったとき、粒界に M₂₃C₆ が析出し、そのまわりに Cr 欠乏層ができて粒界腐食を受けやすくなる現象。
+    鋭敏化温度は一般に 650〜700 °C（JIS）。溶接の熱影響部でも起こる（「異材接合」の回）。対応粒界は鋭敏化しにくい。
+  sec: [41, 42, 43, 44]
+  rel: [crdep, m23c6, igc, ttt, haz]
+crdep:
+  name: Cr 欠乏層
+  aliases: [Cr 欠乏層, Cr欠乏層, Cr 欠乏]
+  en: Cr-depleted zone
+  kind: A
+  group: degr
+  def: >-
+    粒界の Cr 炭化物のまわりにできる、Cr 濃度の低い層。Cr は拡散が遅いので補給が追いつかず、C は速く拡散するので炭化物は成長を続ける。
+    Cr が約 12 mass% を下回ると不動態皮膜ができにくく、粒界に沿って腐食が進む。
+  sec: [41, 43, 44]
+  rel: [sensit, passive, m23c6]
+passive:
+  name: 不動態皮膜
+  en: passive film
+  kind: C
+  group: degr
+  def: >-
+    ステンレス鋼の表面にできる、Cr を多く含む厚さ数 nm の酸化皮膜。これが腐食を防ぐ。Cr がおおむね 12 mass% 以上あるとできる。
+  sec: [41]
+  rel: [crdep, transpass]
+ttt:
+  name: 鋭敏化の TTT 線図
+  aliases: [TTT線図, TTT 線図, TTS 曲線]
+  en: time–temperature–sensitization diagram
+  kind: A
+  group: degr
+  def: >-
+    保持温度と時間に対して、鋭敏化が起こる範囲を示した図。C 字形の曲線より右側（長時間側）で鋭敏化し、ノーズ付近の温度で最も短い時間で鋭敏化する。
+    ノーズより高温では析出の駆動力が小さく、低温では Cr の拡散が遅いので時間がかかる。新井は TTS 曲線と呼んでいる。
+  sec: [42]
+  rel: [sensit, huey, haz]
+  refs: [arai1970]
+huey:
+  name: Huey 試験
+  en: Huey test
+  kind: A
+  group: degr
+  def: >-
+    沸騰した 65% 硝酸に試料を浸し、腐食速度から粒界腐食の起こりやすさを調べる試験。過不働態域の試験で、304 系としては電位が高いため、鋭敏化の温度域が一般的な理解と少し異なって出る。
+  sec: [42]
+  rel: [ttt, transpass]
+transpass:
+  name: 過不働態域
+  en: transpassive region
+  kind: C
+  group: degr
+  def: >-
+    不働態の電位域よりさらに高い電位の領域。不動態皮膜の Cr が溶け出すなどして、再び腐食が進む。
+  sec: [42]
+  rel: [huey, passive]
+haz:
+  name: 熱影響部（HAZ）
+  aliases: [熱影響部, HAZ]
+  en: heat-affected zone
+  kind: B
+  group: degr
+  def: >-
+    溶接で溶けはしなかったが、熱で組織や性質が変わった母材の部分。ステンレス鋼では鋭敏化温度域を通過して粒界腐食（ウェルドディケイ）が起こりうる。「異材接合」の回で扱う。
+  sec: [42]
+  rel: [sensit, ttt]
+
+# ---------------------------------------------------------------- 粒成長
+gbmig:
+  name: 粒界移動
+  en: grain boundary migration
+  kind: A
+  group: prop
+  def: >-
+    粒界が原子の乗り移りによって動くこと。移動速度は移動度と駆動力の積で、駆動力には粒界エネルギーを減らそうとする力（曲率）や蓄積エネルギーの差がある。
+  sec: [45]
+  rel: [mobility, graingrowth, discprec]
+mobility:
+  name: 移動度
+  en: mobility
+  kind: A
+  group: prop
+  def: >-
+    粒界が単位の駆動力あたりどれだけ速く動くかを表す量。温度とともにアレニウス型で増え、粒界性格にも依存する（Type A）。
+  sec: [45, 47]
+  rel: [gbmig, arrhenius, typeab]
+graingrowth:
+  name: 粒成長
+  en: grain growth
+  kind: A
+  group: prop
+  def: >-
+    粒界エネルギーを減らすように粒界が動き、平均粒径が大きくなる現象。粒成長則 Dⁿ − D₀ⁿ ＝ Kt で表し、理想的には n ＝ 2。
+    不純物の引きずりや粒子のピン止めがあると n が大きくなる。
+  sec: [45, 46, 47]
+  rel: [gbmig, normalgg, abnormal, zener]
+zener:
+  name: Zener ピン止め
+  aliases: [Zener ピン止め, ピン止め]
+  en: Zener pinning
+  kind: A
+  group: prop
+  def: >-
+    第二相粒子が粒界の移動を引き止めること。粒子1個のピン止め力の最大値は πrγ で、駆動力と釣り合う粒径 D_max ＝ 4r/3f で粒成長が止まる。
+    粒子が小さく、体積分率が大きいほど止まる粒径は小さい。粒子が溶けるとピン止めが外れ、異常粒成長のきっかけになる。
+  sec: [46]
+  rel: [graingrowth, abnormal, orowan]
+  refs: [manohar1998]
+orowan:
+  name: オロワン機構
+  en: Orowan mechanism
+  kind: B
+  group: disl
+  def: >-
+    転位が硬い粒子を切らずに、粒子の間を張り出して通り抜け、粒子のまわりに転位ループを残す機構。粒子による強化の基本的なしくみ。
+    粒界のピン止めと似た考え方で、転位の運動ツールで確かめられる。
+  sec: [46]
+  rel: [zener, edge]
+  tools: [DM]
+normalgg:
+  name: 正常粒成長
+  en: normal grain growth
+  kind: A
+  group: prop
+  def: >-
+    粒径分布の形を保ったまま、全体が大きくなる粒成長。
+  sec: [47]
+  rel: [abnormal, graingrowth, gsd]
+abnormal:
+  name: 異常粒成長
+  en: abnormal grain growth
+  kind: A
+  group: prop
+  def: >-
+    一部の粒だけが急に大きくなり、粒径分布が二山になる粒成長。二次再結晶とも呼ぶ。粒界の移動度や粒界エネルギーの違い、ピン止め粒子の溶解などがきっかけになる。
+    粒界性格分布との関係は「粒界工学」の回で扱う。
+  sec: [47]
+  rel: [secrex, normalgg, zener, mobility]
+gsd:
+  name: 粒径分布
+  en: grain size distribution
+  kind: C
+  group: prop
+  def: >-
+    結晶粒の大きさの分布。正常粒成長では対数正規分布に近い一山の形を保ち、異常粒成長では二山になる。
+  sec: [47]
+  rel: [normalgg, abnormal]
+
+# ---------------------------------------------------------------- 劣化
+cavity:
+  name: 粒界キャビティ
+  aliases: [粒界キャビティ, キャビティ]
+  en: grain boundary cavity
+  kind: A
+  group: degr
+  def: >-
+    クリープ中に、粒界すべりと空孔の集まりで粒界にできる空洞。つながると粒界割れになる。耐熱合金の寿命を決める要因の一つ。
+  sec: [40, 48]
+  rel: [creep, gbslide, vacancy]
+gbslide:
+  name: 粒界すべり
+  en: grain boundary sliding
+  kind: C
+  group: degr
+  def: >-
+    高温で、隣り合う結晶粒が粒界に沿ってずれ合う変形。三重点や粒界の凹凸に応力が集中し、キャビティができるきっかけになる。
+  sec: [48]
+  rel: [cavity, creep]
+hembrit:
+  name: 水素脆化
+  en: hydrogen embrittlement
+  kind: C
+  group: degr
+  def: >-
+    鋼などに入った水素が、粒界や転位に集まって材料を割れやすくする現象。粒界で割れる場合は粒界脆化の一つ。
+  sec: [48]
+  rel: [embrit]
+
+# ---------------------------------------------------------------- 3章
+freevol:
+  name: 自由体積
+  aliases: [自由体積]
+  en: free volume
+  kind: A
+  group: prop
+  def: >-
+    粒界があることで増える体積（粒界の膨張量）。原子の詰まり方の悪さを表し、Olmsted らの計算では粒界エネルギーとおおまかに相関した。
+  sec: [53]
+  rel: [gbenergy, atomsim]
+  refs: [olmsted2009]
+planardens:
+  name: 対応格子点の面密度
+  aliases: [対応格子点の面密度, 面密度]
+  en: planar coincidence site density
+  kind: A
+  group: model
+  def: >-
+    粒界面の上にある対応格子点の密度。Smith の計算では、FCC では同じ Σ でも粒界面上の対応格子点1個あたりの面積が3つのグループ（8n − 5、8n − 1、その中間）に分かれる。
+    BCC では Σ で一つに決まるので、Σ による整理がしやすい。
+  sec: [54, 55]
+  rel: [coinsite, sigma, csl]
+  refs: [watanabe2011]
+noneq:
+  name: 非平衡偏析
+  en: non-equilibrium segregation
+  kind: A
+  group: prop
+  def: >-
+    冷却中に、余分な空孔が粒界で消えるとき、空孔と結びついた溶質（B など）が粒界へ運ばれて起こる偏析。
+    焼入れ温度が高いほど偏析が増え、平衡偏析（McLean の式）とは逆の温度依存になる。
+  sec: [57, 58]
+  rel: [mclean, vacancy, gbseg]
+  refs: [miyamoto2018]
+vacancy:
+  name: 空孔
+  en: vacancy
+  kind: C
+  group: prop
+  def: >-
+    結晶の格子点から原子が抜けた点欠陥。平衡濃度は高温ほど高く、急冷すると余分な空孔が残る。粒界や転位は空孔の消滅源になる。
+  sec: [58]
+  rel: [noneq, cavity]
+pag:
+  name: 旧オーステナイト粒界
+  en: prior austenite grain boundary
+  kind: C
+  group: kind
+  def: >-
+    鋼を焼入れしてマルテンサイトなどに変態させた後に残る、変態前のオーステナイト粒の粒界。焼戻し脆性などの偏析はこの粒界で起こる。
+  sec: [57]
+  rel: [temper, gbseg]
+twip:
+  name: TWIP 鋼
+  aliases: [TWIP 鋼, TWIP鋼]
+  en: twinning-induced plasticity steel
+  kind: C
+  group: degr
+  def: >-
+    Mn を多く含み積層欠陥エネルギーの低いオーステナイト鋼。変形中に変形双晶ができて高い延性と強度を示す。焼鈍双晶も多い。
+  sec: [59]
+  rel: [cohtwin, sfe]
+  refs: [herbig2015]
+structunit:
+  name: 構造ユニット
+  aliases: [構造ユニット, 構造ユニットモデル]
+  en: structural unit
+  kind: A
+  group: model
+  def: >-
+    粒界の原子配列を、いくつかの決まった形の多面体（構造ユニット）の並びとして表す考え方（Sutton と Vitek, 1983 など）。
+    Fe の Σ5 粒界では、凧（kite）形のユニットの隙間に B と C が入り、粒界面の傾きでユニットの並びと組成が変わることが観察された。
+  sec: [60]
+  rel: [ryukaimen, stem4d, gbseg]
+  refs: [zhou2023]
+sfe:
+  name: 積層欠陥エネルギー
+  aliases: [積層欠陥エネルギー]
+  en: stacking fault energy
+  kind: C
+  group: disl
+  def: >-
+    最密面の積み重なりの順序が乱れた面（積層欠陥）の単位面積あたりのエネルギー。低い材料（オーステナイト系ステンレス鋼、Cu など）ほど焼鈍双晶ができやすく、Σ3 粒界が多くなる。
+  sec: [62]
+  rel: [twin, twip]
+fractal:
+  name: フラクタル次元
+  en: fractal dimension
+  kind: B
+  group: kind
+  def: >-
+    図形の複雑さを、拡大しても似た形がくり返す度合いとして表す非整数の次元。ランダム粒界ネットワークのつながり方の評価に使われる。「粒界工学」の回で T4 を使って扱う。
+  sec: [62]
+  rel: [percol, gbeng]
+  tools: [T4]
