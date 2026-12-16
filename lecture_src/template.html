@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#16191d);--pane:light-dark(#f5f4f0,#1d2126);--ink:light-dark(#1b1e22,#e9e7e2);--mute:light-dark(#5d6670,#a3abb4);--line:light-dark(#e2dfd8,#2f353c);--acc:light-dark(#c8432b,#ef7a5f);--kw:light-dark(#1a5c9c,#86b9ee);--kwl:light-dark(#1a5c9c55,#86b9ee66);--kwbg:light-dark(#e6f0fa,#1f3346);--on:light-dark(#fff0b8,#5a4a12);--card:light-dark(#fff,#1d2126);--stage:light-dark(#fbfaf7,#13161a);--dot:light-dark(#e4e0d6,#2a2f35);--ok:light-dark(#2b8a6e,#4fbf99);--okink:light-dark(#1f6b55,#7fd6b6);--okbg:light-dark(#eef7f3,#173129);--sub:light-dark(#5d5a54,#9a968e);--sub2:light-dark(#7a776f,#8a867e);--edge:light-dark(#8d8a83,#7d7a73)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16191d);--pane:light-dark(#f5f4f0,#1d2126);--ink:light-dark(#1b1e22,#e9e7e2);--mute:light-dark(#5d6670,#a3abb4);--line:light-dark(#e2dfd8,#2f353c);--acc:light-dark(#c8432b,#ef7a5f);--kw:light-dark(#1a5c9c,#86b9ee);--kwl:light-dark(#1a5c9c55,#86b9ee66);--kwbg:light-dark(#e6f0fa,#1f3346);--on:light-dark(#fff0b8,#5a4a12);--card:light-dark(#fff,#1d2126);--stage:light-dark(#fbfaf7,#13161a);--dot:light-dark(#e4e0d6,#2a2f35);--ok:light-dark(#2b8a6e,#4fbf99);--okink:light-dark(#1f6b55,#7fd6b6);--okbg:light-dark(#eef7f3,#173129);--rd:light-dark(#c98a00,#e8b44a);--rdink:light-dark(#8a5d00,#f0c870);--rdbg:light-dark(#fdf5e1,#352a12);--sub:light-dark(#5d5a54,#9a968e);--sub2:light-dark(#7a776f,#8a867e);--edge:light-dark(#8d8a83,#7d7a73)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 .th .ic::before{content:'☾';margin-right:4px}:root.isdark .th .ic::before{content:'☀'}
 @media(max-width:700px){.th .tx{display:none}.th .ic::before{margin:0}}
@@ -58,7 +58,11 @@ a{color:inherit}button,input{font:inherit;color:inherit}
 .lmenu button:disabled .lt1{font-weight:400}
 .lmenu .lt1 small{font-weight:400;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .lmenu .bar{display:block;height:6px;margin-top:7px;border-radius:3px;background:var(--line);overflow:hidden}
-.lmenu .bar i{display:block;height:100%;border-radius:3px;background:var(--ok)}
+.lmenu .bar{display:flex}.lmenu .bar i{display:block;height:100%;background:var(--ok)}.lmenu .bar i.r{background:var(--rd)}
+.lmenu .lr{display:flex;flex-wrap:wrap;gap:6px;margin:6px 4px 2px;padding-top:8px;border-top:1px solid var(--line)}
+.lmenu .lr button{display:inline-block;width:auto;flex:1 1 auto;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--mute);text-align:center}
+.lmenu .lr button:hover,.lmenu .lr button:focus-visible{color:var(--acc);border-color:var(--acc);background:none}
+.nm .g{color:var(--okink);font-weight:600}.nm .y{color:var(--rdink);font-weight:600}
 .fab{display:none}
 @media(max-width:980px){
   .fab{display:flex;align-items:center;justify-content:center;position:fixed;z-index:21;right:16px;bottom:18px;width:52px;height:52px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);box-shadow:0 4px 16px #0003;cursor:pointer}
@@ -107,30 +111,36 @@ a{color:inherit}button,input{font:inherit;color:inherit}
 .hold.pressing .fill{width:100%;transition:width .7s linear}
 .hold .lbl{position:relative}
 .hold:hover{border-color:var(--ink);color:var(--ink)}
+.hold.read{border-color:var(--rd);color:var(--rdink);background:var(--rdbg)}
 .hold.done{border-color:var(--ok);color:var(--okink);background:var(--okbg)}
 .hold.done .fill{background:var(--acc)}
 .hold.hint .lbl::after{content:'　← 押し続けてください';color:var(--acc)}
 .lrn{display:flex;justify-content:flex-end;margin:14px 0 0}
-.sec.done h3::after{content:'✓ 学習済み';margin-left:10px;font-size:12px;font-weight:600;color:var(--okink);vertical-align:2px}
+.sec.read h3::after,.sec.done h3::after{content:'✓ 読了';margin-left:10px;font-size:12px;font-weight:600;color:var(--rdink);vertical-align:2px}
+.sec.done h3::after{content:'✓ 学習終了';color:var(--okink)}
 #card .lrn{justify-content:flex-start;margin:4px 0 6px}
-.tree a.done .n::before{content:'✓';color:var(--ok);margin-right:2px}
-.tree a.cur.done .n::before{color:inherit}
-.rel a.done::after{content:' ✓';color:var(--ok)}
+.tree a.read .n::before,.tree a.done .n::before{content:'✓';color:var(--rd);margin-right:2px}
+.tree a.done .n::before{color:var(--ok)}
+.tree a.cur.done .n::before,.tree a.cur.read .n::before{color:inherit}
+.rel a.read::after,.rel a.done::after{content:' ✓';color:var(--rd)}
+.rel a.done::after{color:var(--ok)}
 #toc{padding-bottom:0;display:flex;flex-direction:column}
 #toc .tree{flex:1}
 .prog{position:sticky;bottom:0;margin:16px -12px 0;padding:10px 14px 12px;background:var(--pane);border-top:1px solid var(--line);font-size:12.5px;color:var(--mute);z-index:1}
 .prog div{display:grid;grid-template-columns:2.6em 1fr auto;align-items:center;gap:8px}
 .prog div+div{margin-top:6px}
 .prog b{font-weight:600;color:var(--ink)}
-.prog .bar{height:7px;border-radius:4px;background:var(--line);overflow:hidden}
-.prog .bar i{display:block;height:100%;width:0;border-radius:4px;background:var(--ok);transition:width .3s}
-.prog .bar.t i{background:var(--acc)}
-.prog span.v{font-variant-numeric:tabular-nums;min-width:4.6em;text-align:right}
+.prog .bar{display:flex;height:7px;border-radius:4px;background:var(--line);overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.prog .bar i.r{background:var(--rd)}
+.prog p.lg{margin:7px 0 0;font-size:11.5px}.prog p.lg i{display:inline-block;width:9px;height:9px;margin:0 4px 0 0;border-radius:2px;background:var(--ok);vertical-align:-1px}.prog p.lg i.r{background:var(--rd);margin-left:12px}
+.prog span.v{font-variant-numeric:tabular-nums;min-width:5.6em;text-align:right}
 #svg g.n text.ck{display:none;stroke-width:0;font-size:11px;font-weight:700;fill:#fff;text-anchor:middle;pointer-events:none;stroke:none}
-#svg.showlrn g.n.done text.ck{display:block}
+#svg.showlrn g.n.done text.ck,#svg.showlrn g.n.read text.ck{display:block}
 #svg.showlrn g.n.done circle{fill:var(--ok);fill-opacity:1;stroke:var(--stage)}
-#svg.showlrn g.n.done text.lb{fill:var(--sub2)}
-#svg.showlrn g.n:not(.done) text.lb{font-weight:600}
+#svg.showlrn g.n.read circle{fill:var(--rd);fill-opacity:1;stroke:var(--stage)}
+#svg.showlrn g.n.done text.lb,#svg.showlrn g.n.read text.lb{fill:var(--sub2)}
+#svg.showlrn g.n:not(.done):not(.read) text.lb{font-weight:600}
 </style>
 <div class="app">
 <nav id="toc" aria-label="目次">
@@ -139,7 +149,7 @@ a{color:inherit}button,input{font:inherit;color:inherit}
   <div id="tree">
 <!--TOC-->
   </div>
-  <div class="prog" aria-label="学習の進み具合"><div><b>本文</b><span class="bar"><i id="pS"></i></span><span class="v" id="vS"></span></div><div><b>用語</b><span class="bar t"><i id="pT"></i></span><span class="v" id="vT"></span></div></div>
+  <div class="prog" aria-label="学習の進み具合"><div><b>本文</b><span class="bar"><i id="pS"></i><i class="r" id="pS2"></i></span><span class="v nm" id="vS"></span></div><div><b>用語</b><span class="bar"><i id="pT"></i><i class="r" id="pT2"></i></span><span class="v nm" id="vT"></span></div><p class="lg"><i></i>学習終了<i class="r"></i>読了</p></div>
 </nav>
 
 <style>
@@ -231,7 +241,7 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
   .zc button:hover{border-color:var(--ink)}
   </style>
   <div id="map" hidden>
-    <div class="mh"><p>点をクリックで説明を表示。ホイール・2本指で拡大、背景をドラッグで移動。色の見出しでその分野だけを表示。</p><button class="btn" id="lecOnly" aria-pressed="false">この回の用語</button><button class="btn" id="lrnBtn" aria-pressed="false">学習済みを表示</button><button class="btn" id="mapClose">本文に戻る</button><span id="legend"></span><div class="kl"><span class="a">塗り：講義で説明あり</span><span class="b">白抜き：講義では名前のみ</span><span class="c">薄い色：前提知識</span></div></div>
+    <div class="mh"><p>点をクリックで説明を表示。ホイール・2本指で拡大、背景をドラッグで移動。色の見出しでその分野だけを表示。</p><button class="btn" id="lecOnly" aria-pressed="false">この回の用語</button><button class="btn" id="lrnBtn" aria-pressed="false">進行度を表示</button><button class="btn" id="mapClose">本文に戻る</button><span id="legend"></span><div class="kl"><span class="a">塗り：講義で説明あり</span><span class="b">白抜き：講義では名前のみ</span><span class="c">薄い色：前提知識</span></div></div>
     <div class="stage"><svg id="svg" role="img" aria-label="用語のつながりの網目図"></svg><div class="zc"><button id="zin" aria-label="拡大">＋</button><button id="zout" aria-label="縮小">－</button><button id="zfit" aria-label="全体を表示">⤢</button></div></div>
   </div>
 </main>
@@ -543,30 +553,37 @@ applyTheme(theme);
 mqDark.addEventListener('change',()=>{if(!theme)applyTheme(null)});
 $('#thBtn').addEventListener('click',()=>{theme=document.documentElement.classList.contains('isdark')?'light':'dark';applyTheme(theme);try{localStorage.setItem('gb-theme',theme)}catch(_){}});
 /* learned marks (kept in this browser only) */
-const LKEY='mcaie-learned';let L={s:new Set(),t:new Set()};
+const LKEY='mcaie-learned';let L={s:new Map(),t:new Map()};   // 値 1：読了、2：学習終了
+const toMap=v=>Array.isArray(v)?new Map(v.map(x=>[x,2])):new Map(Object.entries(v||{}).filter(([,n])=>n===1||n===2));   // 配列は2段階にする前の「学習済み」→ 学習終了
 try{const o=JSON.parse(localStorage.getItem(LKEY)||'null');
-  if(o){L.s=new Set(o.s||[]);L.t=new Set(o.t||[])}
+  if(o){L.s=toMap(o.s);L.t=toMap(o.t);if(!o.v)saveL()}
   else{const old=JSON.parse(localStorage.getItem('gb-lec02-learned')||'{}');   // 「粒界の構造と性質」だけだった頃の記録を引き継ぐ
-    L.s=new Set((old.s||[]).map(x=>LS[0].id+'-'+x));L.t=new Set(old.t||[]);
+    L.s=toMap((old.s||[]).map(x=>LS[0].id+'-'+x));L.t=toMap(old.t||[]);
     const m=localStorage.getItem('gb-lec02-learned-map');if(m!==null)localStorage.setItem(LKEY+'-map',m);
-    if(old.s||old.t)localStorage.setItem(LKEY,JSON.stringify({s:[...L.s],t:[...L.t]}))}}catch(_){}
-function saveL(){try{localStorage.setItem(LKEY,JSON.stringify({s:[...L.s],t:[...L.t]}))}catch(_){}}
-const holdHTML=(k,id)=>`<button class="hold${L[k].has(id)?' done':''}" data-k="${k}" data-id="${id}" type="button"><span class="fill"></span><span class="lbl">${L[k].has(id)?'✓ 学習済み（長押しで解除）':'長押しで学習済'}</span></button>`;
+    if(old.s||old.t)saveL()}}catch(_){}
+function saveL(){try{localStorage.setItem(LKEY,JSON.stringify({v:2,s:Object.fromEntries(L.s),t:Object.fromEntries(L.t)}))}catch(_){}}
+const ST=(k,id)=>L[k].get(id)||0;
+const HL=['長押しで読了','✓ 読了（長押しで学習終了）','✓ 学習終了（長押しで解除）'],HC=['','read','done'];
+const holdHTML=(k,id)=>{const n=ST(k,id);return `<button class="hold${n?' '+HC[n]:''}" data-k="${k}" data-id="${id}" type="button"><span class="fill"></span><span class="lbl">${HL[n]}</span></button>`};
 $$('#doc section.sec:not(.stub)').forEach(s=>s.insertAdjacentHTML('beforeend',`<div class="lrn">${holdHTML('s',s.id)}</div>`));
+function mark(el,n){el.classList.toggle('read',n===1);el.classList.toggle('done',n===2)}
+const cnt=(k,ids)=>{let d=0,r=0;ids.forEach(id=>{const n=ST(k,id);if(n===2)d++;else if(n===1)r++});return[d,r]};
+const numHTML=(d,r,n)=>`<span class="g">${d}</span>＋<span class="y">${r}</span> / ${n}`;
 function paintL(){
-  $$('.hold').forEach(b=>{const on=L[b.dataset.k].has(b.dataset.id);b.classList.toggle('done',on);b.querySelector('.lbl').textContent=on?'✓ 学習済み（長押しで解除）':'長押しで学習済'});
-  $$('#doc section.sec').forEach(s=>s.classList.toggle('done',L.s.has(s.id)));
-  $$('#tree a[data-s]').forEach(a=>a.classList.toggle('done',L.s.has(a.dataset.s)));
-  $$('#card .rel a[href^="#t-"]').forEach(a=>a.classList.toggle('done',L.t.has(a.getAttribute('href').slice(3))));
-  $$('#svg g.n').forEach(g=>g.classList.toggle('done',L.t.has(g.dataset.id)));
-  const secs=$$(`#doc .lec[data-l="${LEC}"] section.sec:not(.stub)`),tl=Object.keys(T).filter(id=>T[id].lecs.includes(LEC));
-  const ns=secs.length,nt=tl.length,ds=secs.filter(s=>L.s.has(s.id)).length,dt=tl.filter(id=>L.t.has(id)).length;
-  $('#pS').style.width=(ns?ds/ns*100:0)+'%';$('#pT').style.width=(nt?dt/nt*100:0)+'%';
-  $('#vS').textContent=`${ds} / ${ns}`;$('#vT').textContent=`${dt} / ${nt}`;
+  $$('.hold').forEach(b=>{const n=ST(b.dataset.k,b.dataset.id);mark(b,n);b.querySelector('.lbl').textContent=HL[n]});
+  $$('#doc section.sec').forEach(s=>mark(s,ST('s',s.id)));
+  $$('#tree a[data-s]').forEach(a=>mark(a,ST('s',a.dataset.s)));
+  $$('#card .rel a[href^="#t-"]').forEach(a=>mark(a,ST('t',a.getAttribute('href').slice(3))));
+  $$('#svg g.n').forEach(g=>mark(g,ST('t',g.dataset.id)));
+  const secs=$$(`#doc .lec[data-l="${LEC}"] section.sec:not(.stub)`).map(s=>s.id),tl=Object.keys(T).filter(id=>T[id].lecs.includes(LEC));
+  const ns=secs.length,nt=tl.length,[ds,rs]=cnt('s',secs),[dt,rt]=cnt('t',tl),pc=(a,n)=>(n?a/n*100:0)+'%';
+  $('#pS').style.width=pc(ds,ns);$('#pS2').style.width=pc(rs,ns);$('#pT').style.width=pc(dt,nt);$('#pT2').style.width=pc(rt,nt);
+  $('#vS').innerHTML=numHTML(ds,rs,ns);$('#vT').innerHTML=numHTML(dt,rt,nt);
+  $('#vS').title=`本文：学習終了 ${ds}、読了 ${rs}、全 ${ns}`;$('#vT').title=`用語：学習終了 ${dt}、読了 ${rt}、全 ${nt}`;
 }
 let hold=null;
 function holdStart(b){holdEnd();b.classList.remove('hint');b.classList.add('pressing');
-  hold={b,done:false,tm:setTimeout(()=>{const k=b.dataset.k,id=b.dataset.id;L[k].has(id)?L[k].delete(id):L[k].add(id);saveL();hold.done=true;b.classList.remove('pressing');paintL();if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}},700)}}
+  hold={b,done:false,tm:setTimeout(()=>{const k=b.dataset.k,id=b.dataset.id,n=(ST(k,id)+1)%3;n?L[k].set(id,n):L[k].delete(id);saveL();hold.done=true;b.classList.remove('pressing');paintL();if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}},700)}}
 function holdEnd(){if(!hold)return;clearTimeout(hold.tm);const {b,done}=hold;b.classList.remove('pressing');
   if(!done){b.classList.add('hint');clearTimeout(b._h);b._h=setTimeout(()=>b.classList.remove('hint'),1600)}hold=null}
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.hold');if(b&&e.button===0){e.preventDefault();holdStart(b)}});
@@ -593,14 +610,21 @@ function setLec(l){
 }
 /* lecture menu with per-lecture progress */
 const lecBtn=$('#lecBtn'),lecMenu=$('#lecMenu');
-function lecProg(l){const ss=$$(`#doc .lec[data-l="${l}"] section.sec:not(.stub)`);return[ss.filter(s=>L.s.has(s.id)).length,ss.length]}
+function lecProg(l){const ss=$$(`#doc .lec[data-l="${l}"] section.sec:not(.stub)`).map(s=>s.id);return[...cnt('s',ss),ss.length]}
 function menuHTML(){return '<p class="lh">講義の回</p>'+LS.map(x=>{
   if(!x.ready)return `<button role="menuitem" disabled><span class="lt1">${esc(x.title)}<small>準備中</small></span></button>`;
-  const [d,n]=lecProg(x.id);
-  return `<button role="menuitem" data-l="${x.id}" aria-current="${x.id===LEC}"><span class="lt1">${esc(x.title)}<small>本文 ${d} / ${n}</small></span><span class="bar"><i style="width:${n?d/n*100:0}%"></i></span></button>`}).join('')}
+  const [d,r,n]=lecProg(x.id);
+  return `<button role="menuitem" data-l="${x.id}" aria-current="${x.id===LEC}"><span class="lt1">${esc(x.title)}<small class="nm">本文 ${numHTML(d,r,n)}</small></span><span class="bar"><i style="width:${n?d/n*100:0}%"></i><i class="r" style="width:${n?r/n*100:0}%"></i></span></button>`}).join('')
+  +'<div class="lr"><button role="menuitem" data-reset="lec" type="button">この回の進行度をリセット</button><button role="menuitem" data-reset="all" type="button">全ての進行度をリセット</button></div>'}
+function resetL(all){
+  if(all){if(!confirm('すべての回の本文と用語の進行度（読了・学習終了）を消します。元に戻せません。よろしいですか？'))return;L.s.clear();L.t.clear()}
+  else{if(!confirm(`「${LT[LEC]}」の本文と用語の進行度（読了・学習終了）を消します。ほかの回と共通の用語の進行度も消えます。元に戻せません。よろしいですか？`))return;
+    $$(`#doc .lec[data-l="${LEC}"] section.sec`).forEach(s=>L.s.delete(s.id));Object.keys(T).filter(id=>T[id].lecs.includes(LEC)).forEach(id=>L.t.delete(id))}
+  saveL();paintL()}
 function openMenu(o){lecMenu.hidden=!o;lecBtn.setAttribute('aria-expanded',String(o));if(o){lecMenu.innerHTML=menuHTML();(lecMenu.querySelector('button[aria-current=true]')||lecMenu.querySelector('button:not(:disabled)')).focus()}}
 lecBtn.addEventListener('click',()=>openMenu(lecMenu.hidden));
-lecMenu.addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b)return;openMenu(false);lecBtn.focus();go(b.dataset.l)});
+lecMenu.addEventListener('click',e=>{const x=e.target.closest('button[data-reset]');if(x){openMenu(false);lecBtn.focus();resetL(x.dataset.reset==='all');return}
+  const b=e.target.closest('button[data-l]');if(!b)return;openMenu(false);lecBtn.focus();go(b.dataset.l)});
 document.addEventListener('pointerdown',e=>{if(!lecMenu.hidden&&!e.target.closest('.lsel'))openMenu(false)});
 lecMenu.addEventListener('keydown',e=>{const bs=[...lecMenu.querySelectorAll('button:not(:disabled)')],i=bs.indexOf(document.activeElement);
   if(e.key==='ArrowDown'){e.preventDefault();bs[(i+1)%bs.length].focus()}else if(e.key==='ArrowUp'){e.preventDefault();bs[(i-1+bs.length)%bs.length].focus()}});
