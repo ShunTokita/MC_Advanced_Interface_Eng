@@ -62,6 +62,7 @@ a{color:inherit}button,input{font:inherit;color:inherit}
 .lmenu .lr{display:flex;flex-wrap:wrap;gap:6px;margin:6px 4px 2px;padding-top:8px;border-top:1px solid var(--line)}
 .lmenu .lr button{display:inline-block;width:auto;flex:1 1 auto;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--mute);text-align:center}
 .lmenu .lr button:hover,.lmenu .lr button:focus-visible{color:var(--acc);border-color:var(--acc);background:none}
+.lmenu .lr button.rl:hover,.lmenu .lr button.rl:focus-visible{color:var(--kw);border-color:var(--kw)}
 .nm .g{color:var(--okink);font-weight:600}.nm .y{color:var(--rdink);font-weight:600}
 .fab{display:none}
 @media(max-width:980px){
@@ -800,7 +801,8 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
   #svg g.n.cur circle{stroke:var(--ink);stroke-width:3}
   #svg g.n.cur text{font-weight:700}
   #svg g.n:focus,#svg g.n:focus-visible{outline:none}#svg g.n:focus-visible circle{stroke:var(--ink);stroke-width:3}
-  @media(max-width:700px){.mh{padding:8px 12px}.mh p,.mh .kl{display:none}#legend{display:flex;gap:6px;overflow-x:auto;flex:1 1 0;min-width:0;padding-bottom:2px}#legend .chip{flex:none}#mapClose{order:3;flex:none;min-height:34px;padding:0 12px}}
+  #lecOnly .sh1{display:none}
+  @media(max-width:700px){.mh{padding:8px 12px}.mh p,.mh .kl{display:none}.mh .btn{flex:none;min-height:34px;padding:0 12px}#lecOnly .lg1{display:none}#lecOnly .sh1{display:inline}#legend{order:4;display:flex;gap:6px;flex:0 0 100%;min-width:0;overflow-x:auto;padding:2px 0 4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}#legend.end{-webkit-mask-image:none;mask-image:none}#legend .chip{flex:none}}
   .zc{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px}
   .zc button{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:18px;line-height:1;cursor:pointer;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.06)}
   .zc button:hover{border-color:var(--ink)}
@@ -1081,6 +1083,7 @@ function showMap(){
 }
 $('#mapBtn').addEventListener('click',()=>{if($('#map').hidden)go('map');else{showDoc();try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}});
 $('#mapClose').addEventListener('click',()=>{showDoc();try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}});
+{const lg=$('#legend'),f=()=>lg.classList.toggle('end',lg.scrollLeft+lg.clientWidth>=lg.scrollWidth-4);lg.addEventListener('scroll',f,{passive:true});addEventListener('resize',f);new ResizeObserver(f).observe(lg)}   // 右端まで送ったら、端のぼかしを消す
 $('#legend').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const g=b.dataset.g;
   const solo=b.getAttribute('aria-pressed')!=='true';$$('#legend .chip').forEach(c=>c.setAttribute('aria-pressed','false'));off.clear();
   if(solo){b.setAttribute('aria-pressed','true');Object.keys(G).forEach(k=>{if(k!==g)off.add(k)})}mapMark()});
@@ -1168,7 +1171,7 @@ function setLec(l){
   $$('#doc .lec').forEach(d=>d.hidden=d.dataset.l!==l);
   $$('#tree .tree').forEach(u=>u.hidden=u.dataset.l!==l);
   $('#lecName').textContent=LT[l];
-  $('#lecOnly').textContent=`「${LT[l]}」の用語`;
+  $('#lecOnly').innerHTML=`<span class="lg1">「${esc(LT[l])}」の用語</span><span class="sh1">この回の用語</span>`;
   try{localStorage.setItem('mcaie-lec',l)}catch(_){}
   if(changed){if(q.value.trim())search();if(cur)openTerm(cur,true);mapMark()}
   paintL();
@@ -1180,6 +1183,7 @@ function menuHTML(){return '<p class="lh">講義の回</p>'+LS.map(x=>{
   if(!x.ready)return `<button role="menuitem" disabled><span class="lt1">${esc(x.title)}<small>準備中</small></span></button>`;
   const [d,r,n]=lecProg(x.id);
   return `<button role="menuitem" data-l="${x.id}" aria-current="${x.id===LEC}"><span class="lt1">${esc(x.title)}<small class="nm">本文 ${numHTML(d,r,n)}</small></span><span class="bar"><i style="width:${n?d/n*100:0}%"></i><i class="r" style="width:${n?r/n*100:0}%"></i></span></button>`}).join('')
+  +'<div class="lr"><button role="menuitem" class="rl" data-reload type="button">最新版に読み込み直す</button></div>'
   +'<div class="lr"><button role="menuitem" data-reset="lec" type="button">この回の進行度をリセット</button><button role="menuitem" data-reset="all" type="button">全ての進行度をリセット</button></div>'}
 function resetL(all){
   if(all){if(!confirm('すべての回の本文と用語の進行度（読了・学習終了）を消します。元に戻せません。よろしいですか？'))return;L.s.clear();L.t.clear()}
@@ -1188,7 +1192,10 @@ function resetL(all){
   saveL();paintL()}
 function openMenu(o){lecMenu.hidden=!o;lecBtn.setAttribute('aria-expanded',String(o));if(o){lecMenu.innerHTML=menuHTML();(lecMenu.querySelector('button[aria-current=true]')||lecMenu.querySelector('button:not(:disabled)')).focus()}}
 lecBtn.addEventListener('click',()=>openMenu(lecMenu.hidden));
-lecMenu.addEventListener('click',e=>{const x=e.target.closest('button[data-reset]');if(x){openMenu(false);lecBtn.focus();resetL(x.dataset.reset==='all');return}
+function reloadLatest(){location.replace(location.pathname+'?r='+Date.now()+location.hash)}   // 問い合わせ文字列を変えて、キャッシュを使わずに読み込む
+if(/[?&]r=\d+/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);   // 読み込み直した後は URL を元に戻す
+lecMenu.addEventListener('click',e=>{if(e.target.closest('button[data-reload]')){reloadLatest();return}
+  const x=e.target.closest('button[data-reset]');if(x){openMenu(false);lecBtn.focus();resetL(x.dataset.reset==='all');return}
   const b=e.target.closest('button[data-l]');if(!b)return;openMenu(false);lecBtn.focus();go(b.dataset.l)});
 document.addEventListener('pointerdown',e=>{if(!lecMenu.hidden&&!e.target.closest('.lsel'))openMenu(false)});
 lecMenu.addEventListener('keydown',e=>{const bs=[...lecMenu.querySelectorAll('button:not(:disabled)')],i=bs.indexOf(document.activeElement);
