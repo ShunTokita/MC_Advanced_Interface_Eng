@@ -920,7 +920,9 @@ card.addEventListener('click',e=>{
   else if(e.target.id==='close'){stack=[];empty();try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}
 });
 
-function showDoc(){body.classList.remove('mapopen');$('#map').hidden=true;$('#doc').hidden=false;$('#mapBtn').setAttribute('aria-pressed','false')}
+let docY=0;   // 本文の読んでいた位置（マップなどへ移る前に覚えておく）
+function leaveDoc(){if(!$('#doc').hidden)docY=main.scrollTop}
+function showDoc(){const back=$('#doc').hidden;body.classList.remove('mapopen');$('#map').hidden=true;$('#doc').hidden=false;$('#mapBtn').setAttribute('aria-pressed','false');if(back)main.scrollTo({top:docY,behavior:'instant'})}
 function showSec(id){
   const el=document.getElementById(id);if(!el)return;
   showDoc();body.classList.remove('tocopen','cardopen');
@@ -1077,7 +1079,7 @@ function mapMark(){
 }
 const ro=new ResizeObserver(()=>{if(!$('#map').hidden&&nodes)fit()});ro.observe(svg);
 function showMap(){
-  body.classList.add('mapopen');$('#doc').hidden=true;$('#map').hidden=false;$('#mapBtn').setAttribute('aria-pressed','true');body.classList.remove('tocopen');
+  leaveDoc();body.classList.add('mapopen');$('#doc').hidden=true;$('#map').hidden=false;$('#mapBtn').setAttribute('aria-pressed','true');body.classList.remove('tocopen');
   if(!nodes){layout();$('#legend').innerHTML=Object.entries(G).map(([g,v])=>`<button class="chip" data-g="${g}" aria-pressed="false" style="--g:${gcol(g)}"><i></i>${esc(v.name)}</button>`).join(' ')}
   main.scrollTop=0;fit();
 }
