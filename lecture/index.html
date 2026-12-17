@@ -1110,6 +1110,7 @@ svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const r=
     $$(`#svg path.e[data-a="${drag.id}"],#svg path.e[data-b="${drag.id}"]`).forEach(l=>{const a=nodes.find(n=>n.id===l.dataset.a),b=nodes.find(n=>n.id===l.dataset.b);l.setAttribute('d',epath(a,b))})}});
 function pend(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
   if(drag&&!moved)go('t-'+drag.id);else if(drag&&moved){const v={...view};draw();view=v;applyView()}
+  else if(pan&&!moved&&e.type==='pointerup'&&!ptrs.size&&cur){stack=[];empty();try{history.replaceState(null,'',location.pathname+location.search+'#map')}catch(_){}}   // 何もないところをタップしたら選択を外す
   drag=null;pan=null;svg.classList.remove('panning')}
 svg.addEventListener('pointerup',pend);svg.addEventListener('pointercancel',pend);
 svg.addEventListener('pointerover',e=>{const g=e.target.closest('g.n');const id=g?g.dataset.id:null;if(id!==hov&&!drag){hov=id;mapMark()}});
